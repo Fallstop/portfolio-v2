@@ -151,6 +151,8 @@ pre[class^="language-"] {
     line-height: $line-height-normal;
     width: max-content;
     max-width: 100%;
+    // otherwise the padding pushes it past max-width on narrow screens
+    box-sizing: border-box;
     margin: $space-sm 0;
     box-shadow: 0 0 $space-xs rgba(0, 0, 0, 0.5);
     border-radius: $border-radius;
