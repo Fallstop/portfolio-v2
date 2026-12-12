@@ -15,10 +15,9 @@ collaborators:
 ---
 
 <script>
-    import { FileText, Bluetooth } from "@lucide/svelte";
+    import { Bluetooth } from "@lucide/svelte";
     import HorizontalContainer from "$md/HorizontalContainer.svelte";
     import MarkdownLink from "$md/MarkdownLink.svelte";
-    import report from "./HorseBot.pdf?url";
     import SensorBoard from "./SensorBoard.svelte";
     import board from "./horsebot.webp?responsive";
     import Scope from "./Scope.svelte";
@@ -27,7 +26,6 @@ collaborators:
     import Turning from "./Turning.svelte";
 </script>
 
-<MarkdownLink href={report} icon={FileText}>Our report (PDF)</MarkdownLink>
 <MarkdownLink href="https://bt-control.fallstop.workers.dev/" icon={Bluetooth}>Bluetooth control panel</MarkdownLink>
 
 For COMPSYS 301 at the University of Auckland, our team was given a standard lab robot (a PSoC 5LP microcontroller, two geared motors, wheel encoders and motor drivers) and tasked with navigating a maze through a sequence of target locations in order, taking the shortest route.
