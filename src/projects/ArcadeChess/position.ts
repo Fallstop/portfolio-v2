@@ -1,0 +1,48 @@
+// Lichess PiJCYK2u after Black’s 25th move. Uppercase pieces are White.
+export const position = [
+    ".....r.k",
+    ".R.bN...",
+    "...p..Q.",
+    "........",
+    "p...P.nP",
+    "........",
+    "q...r.P.",
+    ".......K",
+].join("");
+
+// Stockfish 19, 600,000 nodes per legal move. No engine needed in the browser.
+// Zero denotes the drawing line. Mate distances count Black's moves.
+export const replies: Record<string, [move: string, reply: string, mate: number]> = {
+    e7g8: ["Ng8", "Re1#", 1],
+    e7c8: ["Nc8", "Re1#", 1],
+    e7c6: ["Nc6", "Re1#", 1],
+    e7f5: ["Nf5", "Re1#", 1],
+    e7d5: ["Nd5", "Re1#", 1],
+    b7b8: ["Rb8", "Re1#", 1],
+    b7d7: ["Rxd7", "Re1#", 1],
+    b7c7: ["Rc7", "Re1#", 1],
+    b7a7: ["Ra7", "Re1#", 1],
+    b7b6: ["Rb6", "Re1#", 1],
+    b7b5: ["Rb5", "Re1#", 1],
+    b7b4: ["Rb4", "Re1#", 1],
+    b7b3: ["Rb3", "Re1#", 1],
+    b7b2: ["Rb2", "Re1#", 1],
+    b7b1: ["Rb1", "Qxb1#", 1],
+    g6g8: ["Qg8+", "Rxg8", 5],
+    g6e8: ["Qe8", "Re1#", 1],
+    g6h7: ["Qh7+", "Kxh7", 2],
+    g6g7: ["Qg7+", "Kxg7", 4],
+    g6f7: ["Qf7", "Re1+", 2],
+    g6h6: ["Qh6+", "Nxh6", 8],
+    g6f6: ["Qf6+", "Rxf6", 5],
+    g6e6: ["Qe6", "Re1#", 1],
+    g6d6: ["Qxd6", "Re1#", 1],
+    g6h5: ["Qh5+", "Kg7", 0],
+    g6g5: ["Qg5", "Re1#", 1],
+    g6f5: ["Qf5", "Re1+", 2],
+    g6g4: ["Qxg4", "Bxg4", 8],
+    h1g1: ["Kg1", "Re1#", 1],
+    h4h5: ["h5", "Rf1#", 1],
+    e4e5: ["e5", "Rf1#", 1],
+    g2g3: ["g3", "Re1#", 1],
+};
