@@ -100,16 +100,5 @@ export default async function renderCanvas(opts: GenerationOptions): Promise<Buf
     bottom_y -= titleText.draw(ogImagePadding, bottom_y - titleText.total_height);
     bottom_y -= dateText.draw(ogImagePadding, bottom_y - dateText.total_height);
 
-
-
-    // let blobFile: Blob = await new Promise((resolve, reject)=>{
-        //     const buffer = canvas.toBlob((blob)=>{
-    //         if (blob) {
-    //             resolve(blob)
-    //         } else {
-    //             reject()
-    //         }
-    //     },'image/jpeg', { quality: 1 });
-    // })
-    return canvas.toBuffer('image/jpeg', { quality: 1 });
+    return canvas.toBuffer('image/png');
 };    

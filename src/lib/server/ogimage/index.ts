@@ -38,5 +38,7 @@ export async function generateImage({params}: RequestEvent): Promise<Response> {
     });
 
 
-    return new Response(new Uint8Array(fileBlob))
+    return new Response(new Uint8Array(fileBlob), {
+        headers: { "Content-Type": "image/png" }
+    })
 }
