@@ -111,7 +111,8 @@
                 After 26. Qh5+ Kg7 27. Qg6+ Kh8, White can repeat the checks for a draw.
             </details>
         </noscript>
-        <a href="https://lichess.org/PiJCYK2u#50">Original game on Lichess</a>
+        <a href="https://lichess.org/game/PiJCYK2u#50">Original game on Lichess</a>
+        <a href="https://lichess.org/game/export/PiJCYK2u?clocks=false&evals=false">Download the moves (PGN)</a>
     </div>
 </div>
 

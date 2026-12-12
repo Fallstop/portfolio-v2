@@ -1,8 +1,8 @@
 ---
 date: "2026-07-27"
 title: "Arcade Chess"
-subtitle: "Five moves each. Stockfish gets the last word."
-description: "Skip the opening and play five moves of somebody else’s game."
+subtitle: "A modular chessboard for the ECSE Design Competition."
+description: "A modular chessboard with 64 Hall sensors and 320 hand-soldered LEDs."
 highlight: true
 tags: ["Hardware", "Software", "Rust", "C/C++", "Svelte", "TypeScript", "Chess", "UoA"]
 authors:
@@ -15,46 +15,92 @@ collaborators:
 ---
 
 <script>
+    import { FileText, Image } from "@lucide/svelte";
     import Assembly from "./Assembly.svelte";
-    import Puzzle from "./Puzzle.svelte";
+    import Quadrant from "./Quadrant.svelte";
+    import Signals from "./Signals.svelte";
+    import Positions from "./Positions.svelte";
     import HorizontalContainer from "$md/HorizontalContainer.svelte";
     import MarkdownLink from "$md/MarkdownLink.svelte";
+    import poster from "./poster.webp";
 </script>
 
-At 5.39 pm on Sunday, half the LEDs worked. On our **best** quarter of the chessboard.
+<MarkdownLink href="https://github.com/questionable-innovations/arcade-chess">GitHub</MarkdownLink>
+<MarkdownLink href="https://github.com/questionable-innovations/arcade-chess/blob/main/docs/TeamTwo_ArcadeChess.pdf" icon={FileText}>Schematics</MarkdownLink>
+<MarkdownLink href={poster} icon={Image}>Competition poster</MarkdownLink>
+<MarkdownLink href="/projects/PrecedentChess" openInNewTab={false}>Precedent Chess</MarkdownLink>
+<MarkdownLink href="https://fallstop.itch.io/entangled-chess">KiwiJam entry</MarkdownLink>
 
-We were at KiwiJam, with 320 LEDs to get working by Monday's engineering design competition at uni.
+At 9.32 pm on 11 June we came up with a game for our chessboard. By 9.50 we could play it in a browser.
 
-![Two people playing on the partly lit chessboard at KiwiJam:full](./prototype.webp)
+The chessboard took a little longer.
 
-We wanted to squeeze a game of chess into a couple of minutes. The board lights up a position from somebody else's game on Lichess. Set up the pieces and play five moves each. The LEDs around the edge are a Stockfish evaluation bar. Pull it far enough your way and you win. If it barely moves, you draw.
+The theme for the University of Auckland's 2026 ECSE Design Competition was **Arcade**. We wanted a physical chessboard we could keep writing games for.
 
-I searched [a month's worth of games](https://database.lichess.org/) for positions Stockfish reckoned were dead even. I got an awful lot of kings and pawns. At 1.31 am I tried again with 10 to 15 pieces and ended up with 4,165 positions. Here's one.
+That first game was [Precedent Chess](/projects/PrecedentChess). The idea was that when you picked up a knight, we'd light up every square someone had actually moved that knight to from that exact position. The prototype knew about three years of games on Lichess. It now knows about 486 million games.
 
-<Puzzle />
-
-## Which piece did you take?
-
-There's a magnet under each piece and a Hall sensor under each square. Try taking the pawn on d6 with the white queen. Now take the knight on g4 instead. Look at which squares are occupied before and after either capture. In both cases only one square changes. **g6 is empty.**
+So every square had to be able to sense a piece and light up independently. We put a magnet under each piece and a Hall effect sensor surrounded by four LEDs under each square.
 
 <Assembly />
 
-I wrote the firmware and the Rust server that works out what you played. The trick was to remember which squares went empty *during* the move. For a split second between lifting the black piece and putting the queen down, the destination is empty too.
+## A quarter of a chessboard
+
+We got away with designing a quarter of the board. Taine laid out a square and Parmjot routed sixteen of them onto a two-layer PCB. We ordered four copies and rotated each one 90° further round. The short LED strips on adjoining PCBs meet to form a bar along each edge.
+
+<Quadrant />
+
+Each quadrant's ATmega328PB has 16 sensors to read and nowhere near 16 analogue inputs. Two eight-way multiplexers and a dual op-amp let us select, amplify and read a pair of signals at a time.
+
+One ESP32 polls all four ATmegas, rotates their readings back the right way round and sends the result to our Rust server over Wi-Fi. We could unplug three quarters of the board and keep debugging the fourth in a browser.
+
+<Signals />
+
+Updating 80 LEDs meant [disabling interrupts](https://github.com/questionable-innovations/arcade-chess/blob/main/firmware-atmega/src/lighting.cpp#L74), so each ATmega went deaf for about 2.4 ms. Twenty-five times a second the ESP32 tells all four to update at once, then shuts up for 4 ms.
+
+Each quadrant has a socket for adding modules to that same serial bus. Arushi prototyped a two-sided chess clock that could double as a game selector.
+
+### Which piece did you take?
+
+To a Hall sensor a queen looks much the same as a pawn. Fortunately our server knows where all the pieces started. It can [try every legal move](https://github.com/questionable-innovations/arcade-chess/blob/main/server/src/game/infer.rs) and see which one leaves the right squares occupied.
+
+Suppose your queen can take either a pawn or a knight. Take the pawn. Now put everything back and take the knight instead. In both cases exactly one square has gone from occupied to empty. **The one your queen was on.**
+
+We had to remember which squares went empty *during* the move. For a fraction of a second between lifting the pawn and putting the queen down, the pawn's square is empty too.
+
+## KiwiJam
+
+Having decided to hand-solder 320 LEDs, we were running a little behind schedule. KiwiJam, a weekend game jam, was our last-ditch attempt to get the board working for Monday's competition.
+
+We roped [Ara](https://copperore.nz/sidequests) into soldering, found two LEDs on backwards and tracked down a faulty multiplexer.
+
+![Playing chess at KiwiJam on Sunday afternoon:full](./prototype.webp)
+
+By Sunday evening half the LEDs were working. On our **best** quarter. Precedent Chess was staying in the browser.
+
+### Five moves each
+
+Arushi had an idea for a game that only needed the lights around the edge. Start halfway through somebody else's game and use the lights to show Stockfish's evaluation. You get five moves each to shift it at least four tenths of a pawn your way. Any less and it's a draw.
+
+We wanted even positions that were very easy to get wrong. Of the first 740 we found, 185 had nothing left but kings and pawns. At 1.31 am we set the [position miner](https://github.com/questionable-innovations/arcade-chess/tree/main/position-miner) going again.
+
+<Positions />
+
+## Monday
+
+By morning we had a second game running in the browser. By lunchtime we could talk to two of the four PCBs. That evening we demonstrated the working squares alongside the web game.
 
 <HorizontalContainer>
 
-![Testing the LEDs on three bare boards at KiwiJam:full](./testing.webp)
+![The physical board and web game at the design competition on Monday:full](./competition.webp)
 
-![Laser-cut layers stacked around the USB port:full](./plywood.webp)
-
-![Blue and green LEDs shining through the acrylic:full](./lit.webp)
+![Our poster for the ECSE Design Competition, with the four independent boards and the finished design:full](./poster.webp)
 
 </HorizontalContainer>
 
-[Ara helped us solder at the jam](https://copperore.nz/sidequests). By lunchtime on Monday we could talk to two of the four boards. I stand by the description on [our KiwiJam entry](https://fallstop.itch.io/entangled-chess).
+The next day the organisers asked for a page of contact details so the judges could get in touch about internships. We made them a second poster, this time with the four of us on it.
 
-> A fancy light show, at best.
+At 11.32 pm on 8 August, twelve days after the competition, we finally had a fully working quarter of a chessboard.
 
-At 11.32 pm on 8 August, I finally had one whole quarter working.
+![All sixteen squares of one quadrant working on the bench on 8 August:center:medium](./quadrant.webp)
 
-<MarkdownLink href="https://github.com/questionable-innovations/arcade-chess">Arcade Chess on GitHub</MarkdownLink>
+Eighteen minutes for the game. 58 days for a quarter of the board.

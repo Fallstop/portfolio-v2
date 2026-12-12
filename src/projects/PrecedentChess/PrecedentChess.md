@@ -15,6 +15,8 @@ tags: ["Software", "Rust", "Svelte", "TypeScript", "Chess", "Claude Code"]
 <MarkdownLink href="https://precedent.jmw.nz">precedent.jmw.nz</MarkdownLink>
 <MarkdownLink href="https://github.com/Fallstop/known-chess">Fallstop/known-chess</MarkdownLink>
 
+We originally wrote this game for [Arcade Chess](/projects/ArcadeChess), a modular chessboard we were building for the ECSE Design Competition.
+
 ![Precedent Chess running in the browser:full](./app.webp)
 
 ## One rule

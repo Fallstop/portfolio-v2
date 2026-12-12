@@ -1,29 +1,58 @@
 <script lang="ts">
     import { onMount } from "svelte";
+    import { Layers, Layers2, Pause } from "@lucide/svelte";
     import poster from "./exploded.webp";
     import animation from "./layers.mp4";
 
-    // The 97 Blender frames include both endpoints. The poster is the last frame.
-    const last = 96;
     const fps = 24;
+    const last = 96;
+    const width = 1104;
+    const height = 920;
+
     let video: HTMLVideoElement;
-    let frame = $state(last);
+    let canvas: HTMLCanvasElement;
+    let context: CanvasRenderingContext2D | null;
     let available = $state(false);
     let loading = $state(false);
+    let painted = $state(false);
+    let frame = $state(last);
     let playing = $state(false);
     let playback = 0;
 
     onMount(() => {
-        available = Boolean(video.canPlayType("video/mp4"));
+        available = !!video.canPlayType('video/mp4; codecs="avc1.640028"');
         return () => cancelAnimationFrame(playback);
     });
 
-    // Keep at most one seek in flight, even when dragging faster than the decoder.
+    function fallback() {
+        cancelAnimationFrame(playback);
+        available = painted = playing = false;
+    }
+
+    // H.264 has no alpha channel. The lower half of each frame carries its
+    // matte, so the colour and transparency stay in sync even on a fast seek.
+    function paint() {
+        if (video.seeking || video.readyState < 2) return;
+        context ??= canvas.getContext("2d", { willReadFrequently: true });
+        if (!context) return fallback();
+        context.drawImage(video, 0, 0);
+        const image = context.getImageData(0, 0, width, height * 2);
+        const pixels = image.data;
+        const stride = width * height * 4;
+        for (let i = 0; i < stride; i += 4) {
+            const alpha = pixels[stride + i];
+            pixels[i + 3] = alpha < 8 ? 0 : alpha > 247 ? 255 : alpha;
+        }
+        context.putImageData(image, 0, 0, 0, 0, width, height);
+        painted = true;
+        seek();
+    }
+
+    // Keep one seek in flight. The completion handler picks up the latest
+    // slider position if the reader moves faster than the decoder.
     function seek() {
         if (video.seeking || !video.readyState) return;
-        if (Math.round(video.currentTime * fps) !== frame) {
-            video.currentTime = frame / fps;
-        }
+        if (Math.round(video.currentTime * fps) !== frame) video.currentTime = frame / fps;
     }
 
     function scrub(value: number) {
@@ -32,7 +61,6 @@
         frame = value;
         if (!video.src) {
             loading = true;
-            video.preload = "auto";
             video.src = animation;
         } else {
             seek();
@@ -42,8 +70,7 @@
     function toggle() {
         if (playing) return scrub(frame);
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            scrub(frame > last / 2 ? 0 : last);
-            return;
+            return scrub(frame > last / 2 ? 0 : last);
         }
         scrub(frame);
         playing = true;
@@ -52,7 +79,7 @@
 
     function ready() {
         loading = false;
-        seek();
+        paint();
         if (playing) animate();
     }
 
@@ -63,104 +90,115 @@
         function step(now: number) {
             if (!playing) return;
             began ??= now;
-            const t = Math.min(1, (now - began) / 3000);
+            const t = Math.min(1, (now - began) / 3400);
             frame = Math.round(start + (end - start) * t * t * (3 - 2 * t));
             seek();
-            if (t === 1) {
-                playing = false;
-                return;
-            }
-            playback = requestAnimationFrame(step);
+            if (t === 1) playing = false;
+            else playback = requestAnimationFrame(step);
         }
-
         playback = requestAnimationFrame(step);
     }
 </script>
 
 <figure>
-    <div class="viewer">
+    <div class="board">
+        <img
+            src={poster}
+            {width}
+            {height}
+            alt="The chess pieces, acrylic, open wooden grid, four circuit boards and base, separated vertically."
+            class:painted
+        />
+        <canvas bind:this={canvas} {width} height={height * 2} hidden={!painted} aria-hidden="true"></canvas>
         <video
             bind:this={video}
-            {poster}
-            muted
-            playsinline
-            preload="none"
-            width="1104"
-            height="920"
-            aria-label="A Blender render of the chess pieces, acrylic, laser-cut grille and four circuit boards"
+            hidden muted playsinline
+            preload="auto"
+            aria-hidden="true"
             onloadedmetadata={seek}
             onloadeddata={ready}
-            onseeked={seek}
-            onerror={() => { cancelAnimationFrame(playback); available = false; }}
+            onseeked={paint}
+            onerror={fallback}
         ></video>
-        {#if available}
-            <div class="controls">
-                <button type="button" onclick={toggle} disabled={loading}>
-                    {loading ? "Loading…" : playing ? "Pause" : frame > last / 2 ? "Assemble" : "Take apart"}
-                </button>
-                <input
-                    type="range"
-                    aria-label="Separate the layers of the chessboard"
-                    aria-valuetext={frame === 0 ? "Assembled" : frame === last ? "Taken apart" : Math.round(frame * 100 / last) + "% apart"}
-                    min="0"
-                    max={last}
-                    value={frame}
-                    oninput={(event) => scrub(event.currentTarget.valueAsNumber)}
-                />
-            </div>
-        {/if}
-        <noscript><a href={animation}>Watch the board come apart</a></noscript>
     </div>
-    <figcaption>Our board in Blender, right down to the copper tracks on the four PCBs.</figcaption>
+    {#if available}
+        <div class="controls">
+            <button type="button" onclick={toggle} disabled={loading}>
+                {#if loading}
+                    Loading…
+                {:else if playing}
+                    <Pause size={18} /> Pause
+                {:else if frame > last / 2}
+                    <Layers2 size={18} /> Assemble
+                {:else}
+                    <Layers size={18} /> Take apart
+                {/if}
+            </button>
+            <input
+                type="range"
+                aria-label="Separate the layers of the chessboard"
+                aria-valuetext={frame === 0 ? "Assembled" : frame === last ? "Taken apart" : Math.round(frame * 100 / last) + "% apart"}
+                min="0"
+                max={last}
+                value={frame}
+                oninput={(event) => scrub(event.currentTarget.valueAsNumber)}
+            />
+        </div>
+    {/if}
+    <figcaption>Our design in Blender. The laser-cut grid leaves room for the light from each set of four LEDs to spread out before it reaches the diffuser.</figcaption>
 </figure>
 
 <style lang="scss">
-    .viewer {
-        background: #080e17;
-        border-radius: $border-radius;
+    .board, .controls {
+        max-width: 47rem;
+        margin-inline: auto;
+    }
+
+    .board {
+        position: relative;
         overflow: hidden;
-    }
 
-    a {
-        display: block;
-        color: white;
-        padding: 1rem;
-    }
-
-    video {
-        display: block;
-        width: 100%;
-        height: auto;
+        img, canvas { width: 100%; height: auto; }
+        img { display: block; }
+        .painted { visibility: hidden; }
+        canvas { position: absolute; inset: 0; }
     }
 
     .controls {
         display: flex;
         align-items: center;
         gap: 1rem;
-        padding: .65rem 1rem;
-        color: white;
     }
 
     input {
         min-width: 0;
         flex: 1;
-        accent-color: #8bfad1;
+        accent-color: $primary-color;
         height: 2.75rem;
         cursor: ew-resize;
     }
 
     button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .45rem;
+        min-width: 7.75rem;
+        min-height: 2.75rem;
+        padding: .4rem;
+        border: 1px solid $primary-color;
+        border-radius: .375rem;
+        background: transparent;
         font: inherit;
         font-size: $font-size-sm;
         font-weight: $font-weight-semibold;
-        color: inherit;
-        background: #213044;
-        border: 1px solid #50647a;
-        border-radius: .375rem;
-        min-height: 2.75rem;
-        min-width: 6.75rem;
+        color: $primary-color;
         cursor: pointer;
 
-        &:hover { background: #344960; }
+        &:hover { background: #f7f1f8; }
+    }
+
+    @media print {
+        .controls { display: none; }
     }
 </style>
