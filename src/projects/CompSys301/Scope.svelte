@@ -3,10 +3,10 @@
 
     let lights = $state(true);
     const readings = $derived(lights ? traces.on : traces.off);
+    const reference = $derived(average(lights ? traces.off.white : traces.on.black));
 
     function average(samples: number[]) {
-        const mean = samples.reduce((sum, v) => sum + v, 0) / samples.length;
-        return (mean / 100).toFixed(2) + " V";
+        return samples.reduce((sum, v) => sum + v, 0) / samples.length / 100;
     }
 
     function points(samples: number[]) {
@@ -27,24 +27,28 @@
                 Lab lights <span class="switch"></span> {lights ? "On" : "Off"}
             </button>
             <div class="legend" aria-live="polite" aria-atomic="true">
-                <span class="white">White <b>{average(readings.white)}</b></span>
-                <span class="black">Black line <b>{average(readings.black)}</b></span>
+                <span class="white">White <b>{average(readings.white).toFixed(2)} V</b></span>
+                <span class="black">Black line <b>{average(readings.black).toFixed(2)} V</b></span>
             </div>
         </div>
-        <div class="plot" role="img" aria-label="Sensor voltage over 25 milliseconds. The white area gives much larger peaks than the black line with the lab lights either on or off.">
+        <div class="plot" role="img" aria-label="Sensor voltage over 25 milliseconds. White flickers more than black. The dashed line marks the average for {lights ? 'white with the lights off' : 'black with the lights on'}, {reference.toFixed(2)} V.">
             <div class="volts">
                 {#each [5, 4, 3, 2, 1, 0] as v}<span>{v} V</span>{/each}
             </div>
             <svg viewBox="0 0 250 500" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 {500 - reference * 100}h250" />
                 <polyline class="white" points={points(readings.white)} />
                 <polyline class="black" points={points(readings.black)} />
             </svg>
+            <span class="reference" class:above={!lights}>
+                {lights ? "White, lights off" : "Black line, lights on"} · {reference.toFixed(2)} V
+            </span>
             <div class="time">
                 {#each [0, 5, 10, 15, 20, 25] as ms}<span>{ms} ms</span>{/each}
             </div>
         </div>
     </div>
-    <figcaption>Two recordings from the same sensor. The numbers are the average voltages.</figcaption>
+    <figcaption>25 ms of oscilloscope data across the phototransistor’s 47 kΩ load. The numbers are the average voltages with the lab lights {lights ? "on" : "off"}.</figcaption>
 </figure>
 
 <style lang="scss">
@@ -130,6 +134,22 @@
         stroke-width: 2;
         stroke-linejoin: round;
         vector-effect: non-scaling-stroke;
+    }
+    path {
+        stroke: #acbdd3;
+        stroke-dasharray: 5 4;
+        vector-effect: non-scaling-stroke;
+    }
+    .reference {
+        position: absolute;
+        right: .4rem;
+        bottom: 13%;
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        color: #d8e1ed;
+        &.above { bottom: auto; top: 10%; }
+        &::before { content: ""; width: 1.6rem; border-top: 1px dashed #acbdd3; }
     }
     .volts, .time {
         position: absolute;
