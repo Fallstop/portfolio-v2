@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sc-diagram" viewBox="-6 -6 270.9 406.12" width="338.63" height="507.65" role="img" aria-labelledby="sc-Washer-1x0md9-title sc-Washer-1x0md9-desc">
+<title id="sc-Washer-1x0md9-title">SCChart Washer</title>
+<desc id="sc-Washer-1x0md9-desc">States: Idle (initial), Programme (superstate), Filling (initial), Washing, Draining. Transitions: Filling to Washing: full / motor = true; Washing to Draining: timeUp / motor = false; Idle to Programme: start.</desc>
+<style>
+.sc-diagram{overflow:visible;font-family:Arial,sans-serif;}
+text{font-kerning:none;font-variant-ligatures:none;font-feature-settings:'kern' 0, 'liga' 0, 'calt' 0;font-optical-sizing:none;letter-spacing:0;word-spacing:0;text-rendering:geometricPrecision;white-space:pre;fill:#000;font-weight:400;}
+.sc-bold, .sc-kw{font-weight:700;}
+.sc-kw{fill:#730041;}
+.sc-title, .sc-state-label{fill:#000;}
+.sc-edge-label{fill:#000;}
+.sc-shape{stroke:#bebebe;stroke-width:1;}
+.sc-initial > .sc-shape{stroke:#000;}
+.sc-initial > .sc-shape:not(.sc-final-inner){stroke-width:3;}
+.sc-shadow{fill:#000;opacity:0.12;}
+.sc-shape{fill:none;}
+.sc-root > .sc-shape{fill:#f8f9fd;stroke:#bebebe;}
+.sc-fill-top, .sc-fill{stroke:none;}
+.sc-fill{fill:#cddcf3;}
+.sc-fill-top{fill:#f8f9fd;}
+.sc-superstate > .sc-fill{fill:#cddcf3;}
+.sc-superstate > .sc-fill-top{fill:#f8f9fd;}
+.sc-region-frame{fill:#fff;stroke:#bebebe;stroke-width:1;}
+.sc-region-corner{fill:#bebebe;}
+.sc-region-corner-mark{stroke:#fff;stroke-width:1.4;fill:none;}
+.sc-edge, .sc-edge-hit{fill:none;stroke-linecap:butt;}
+.sc-edge{stroke:#000;stroke-width:2;}
+.sc-edge-hit{stroke:transparent;stroke-width:12;}
+.sc-arrow{fill:#000;stroke:#000;stroke-width:2;stroke-linejoin:round;}
+.sc-label-bg{fill:rgb(255 255 255 / 0.86);}
+.sc-label-bars{stroke:#bebebe;stroke-width:1;fill:none;}
+.sc-label-arrow{fill:#bebebe;}
+.sc-state.is-active:not(.sc-root) > .sc-shape{stroke:#d3202f;stroke-width:3;filter:drop-shadow(0 0 4px rgb(211 32 47 / 0.45));}
+.sc-state.is-active.sc-initial > .sc-shape{stroke-width:4.5;}
+.sc-simple.is-active > .sc-fill, .sc-simple.is-active > .sc-fill-top{fill:#ffe9ec;}
+.sc-state.is-active > .sc-state-label{font-weight:800;}
+</style>
+<defs><linearGradient id="sc-Washer-1x0md9-fade-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="sc-Washer-1x0md9-fade" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox" x="0" y="0" width="1" height="1">
+<rect width="1" height="1" fill="url(#sc-Washer-1x0md9-fade-g)"/></mask></defs>
+<g class="sc-state sc-root sc-superstate is-active">
+<rect class="sc-shadow" x="3" y="3" width="258.9" height="394.12" rx="8"/>
+<rect class="sc-shape" x="0" y="0" width="258.9" height="394.12" rx="8"/>
+<text class="sc-text sc-title" y="19.48" font-size="11"><tspan x="111.36">Washer</tspan></text>
+<text class="sc-text sc-declaration" y="38.06" font-size="10"><tspan x="8" class="sc-kw">input bool</tspan><tspan x="59.02">start, full, timeUp</tspan></text>
+<text class="sc-text sc-declaration" y="52.26" font-size="10"><tspan x="8" class="sc-kw">output bool</tspan><tspan x="65.5">motor</tspan></text>
+<g class="sc-region">
+<rect class="sc-region-frame" x="7" y="58.02" width="244.9" height="329.1"/>
+<path class="sc-region-corner" d="M7.5 58.52L7.5 78.02L27 58.52Z"/>
+<path class="sc-region-corner-mark" d="M10 64.02h5"/>
+<g class="sc-state sc-simple sc-initial">
+<rect class="sc-shadow" x="20" y="208.57" width="40.92" height="34" rx="17"/>
+<rect class="sc-fill" x="17" y="205.57" width="40.92" height="34" rx="17"/>
+<rect class="sc-fill-top" x="17" y="205.57" width="40.92" height="34" rx="17" mask="url(#sc-Washer-1x0md9-fade)"/>
+<rect class="sc-shape" x="17" y="205.57" width="40.92" height="34" rx="17"/>
+<text class="sc-text sc-state-label sc-bold" y="226.24" font-size="11"><tspan x="27">Idle</tspan></text></g>
+<g class="sc-state sc-superstate is-active">
+<rect class="sc-shadow" x="128.99" y="71.02" width="115.91" height="309.1" rx="8"/>
+<rect class="sc-fill" x="125.99" y="68.02" width="115.91" height="309.1" rx="8"/>
+<rect class="sc-fill-top" x="125.99" y="68.02" width="115.91" height="309.1" rx="8" mask="url(#sc-Washer-1x0md9-fade)"/>
+<rect class="sc-shape" x="125.99" y="68.02" width="115.91" height="309.1" rx="8"/>
+<text class="sc-text sc-title" y="87.5" font-size="11"><tspan x="155.63">Programme</tspan></text>
+<g class="sc-region">
+<rect class="sc-region-frame" x="132.99" y="95.64" width="101.91" height="274.48"/>
+<path class="sc-region-corner" d="M133.49 96.14L133.49 115.64L152.99 96.14Z"/>
+<path class="sc-region-corner-mark" d="M135.99 101.64h5"/>
+<g class="sc-state sc-simple sc-initial">
+<rect class="sc-shadow" x="160.68" y="108.64" width="52.63" height="34" rx="17"/>
+<rect class="sc-fill" x="157.68" y="105.64" width="52.63" height="34" rx="17"/>
+<rect class="sc-fill-top" x="157.68" y="105.64" width="52.63" height="34" rx="17" mask="url(#sc-Washer-1x0md9-fade)"/>
+<rect class="sc-shape" x="157.68" y="105.64" width="52.63" height="34" rx="17"/>
+<text class="sc-text sc-state-label sc-bold" y="126.31" font-size="11"><tspan x="167.68">Filling</tspan></text></g>
+<g class="sc-state sc-simple is-active">
+<rect class="sc-shadow" x="155.1" y="218.88" width="63.79" height="34" rx="17"/>
+<rect class="sc-fill" x="152.1" y="215.88" width="63.79" height="34" rx="17"/>
+<rect class="sc-fill-top" x="152.1" y="215.88" width="63.79" height="34" rx="17" mask="url(#sc-Washer-1x0md9-fade)"/>
+<rect class="sc-shape" x="152.1" y="215.88" width="63.79" height="34" rx="17"/>
+<text class="sc-text sc-state-label sc-bold" y="236.55" font-size="11"><tspan x="162.1">Washing</tspan></text></g>
+<g class="sc-state sc-simple">
+<rect class="sc-shadow" x="155.26" y="329.12" width="63.47" height="34" rx="17"/>
+<rect class="sc-fill" x="152.26" y="326.12" width="63.47" height="34" rx="17"/>
+<rect class="sc-fill-top" x="152.26" y="326.12" width="63.47" height="34" rx="17" mask="url(#sc-Washer-1x0md9-fade)"/>
+<rect class="sc-shape" x="152.26" y="326.12" width="63.47" height="34" rx="17"/>
+<text class="sc-text sc-state-label sc-bold" y="346.79" font-size="11"><tspan x="162.26">Draining</tspan></text></g>
+<g class="sc-transition">
+<path class="sc-edge" d="M183.99 139.64C183.99 149.64 183.99 163.7 183.99 177.76C183.99 191.82 183.99 205.88 183.99 215.88"/>
+<path class="sc-arrow" d="M186.99 207.88L183.99 211.08L180.99 207.88L183.99 215.88Z"/>
+<g class="sc-label">
+<rect class="sc-label-bg" x="144.99" y="159.64" width="77.25" height="36.24"/>
+<path class="sc-label-bars" d="M144.99 160.14H222.24M144.99 195.38H222.24"/>
+<path class="sc-label-arrow" d="M179.62 195.88L183.62 199.88L187.62 195.88Z"/>
+<text class="sc-text sc-edge-label sc-bold" y="173.62" font-size="11"><tspan x="146.99">full</tspan></text>
+<text class="sc-text sc-edge-label sc-bold" y="189.24" font-size="11"><tspan x="146.99">/ motor = true</tspan></text></g></g>
+<g class="sc-transition">
+<path class="sc-edge" d="M183.99 249.88C183.99 259.88 183.99 273.94 183.99 288C183.99 302.06 183.99 316.12 183.99 326.12"/>
+<path class="sc-arrow" d="M186.99 318.12L183.99 321.32L180.99 318.12L183.99 326.12Z"/>
+<g class="sc-label">
+<rect class="sc-label-bg" x="142.99" y="269.88" width="81.91" height="36.24"/>
+<path class="sc-label-bars" d="M142.99 270.38H224.9M142.99 305.62H224.9"/>
+<path class="sc-label-arrow" d="M179.95 306.12L183.95 310.12L187.95 306.12Z"/>
+<text class="sc-text sc-edge-label sc-bold" y="283.86" font-size="11"><tspan x="144.99">timeUp</tspan></text>
+<text class="sc-text sc-edge-label sc-bold" y="299.48" font-size="11"><tspan x="144.99">/ motor = false</tspan></text></g></g></g></g>
+<g class="sc-transition">
+<path class="sc-edge" d="M57.92 222.57C67.92 222.57 79.94 222.57 91.96 222.57C103.97 222.57 115.99 222.57 125.99 222.57"/>
+<path class="sc-arrow" d="M117.99 219.57L121.19 222.57L117.99 225.57L125.99 222.57Z"/>
+<g class="sc-label">
+<rect class="sc-label-bg" x="77.92" y="211.57" width="28.07" height="20.62"/>
+<path class="sc-label-bars" d="M78.42 211.57V232.19M105.49 211.57V232.19"/>
+<path class="sc-label-arrow" d="M105.99 217.88L109.99 221.88L105.99 225.88Z"/>
+<text class="sc-text sc-edge-label sc-bold" y="225.55" font-size="11"><tspan x="79.92">start</tspan></text></g></g></g></g></svg>

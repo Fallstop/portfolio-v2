@@ -36,7 +36,7 @@
                     <a href="/contact">Get in touch</a>
                 </div>
             {:else}
-                <ProjectThumbnails posts={searchResult} />
+                <ProjectThumbnails posts={searchResult} showArtwork />
             {/if}
         </ul>
     </div>

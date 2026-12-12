@@ -1,29 +1,25 @@
 <script lang="ts">
     import type { Post } from "$lib/types";
-    import { receive, send } from "$lib/utilities/sendTransition";
+    import { send } from "$lib/utilities/sendTransition";
     import { flip } from "svelte/animate";
-    import { fade } from "svelte/transition";
+
     interface Props {
         posts: Post[];
+        showArtwork?: boolean;
     }
 
-    let { posts }: Props = $props();
+    let { posts, showArtwork = false }: Props = $props();
 </script>
 
 {#each posts as post (post.slug)}
     <a
         href={post.slug}
         class="post-wrapper"
+        class:artwork={showArtwork}
         in:send={{ key: post.slug}}
         animate:flip={{duration: 200}}
     >
-    <!-- 
-        
-         -->
-        <div
-            class="background"
-            style="--thumbnail-link: url({post.thumbnail}"
-></div>
+        <div class="background" style="--thumbnail-link: url({post.thumbnail})"></div>
         <li class="post">
             <div class="post-metadata">
                 <span class="date">{post.date}</span>
@@ -197,6 +193,41 @@
                 &::after {
                     filter: grayscale(0%);
                     opacity: 1;
+                }
+            }
+        }
+
+        // The project index has room for an unobscured strip of the cover above the text.
+        @media screen {
+            &.artwork {
+                min-width: min(100%, 16rem);
+
+                .background {
+                    filter: none;
+
+                    &::after {
+                        opacity: .96;
+                        filter: none;
+                        transform: scale(1.025);
+                    }
+                }
+
+                &:is(:hover, :focus-visible) .background::after {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+
+                .post .post-metadata {
+                    --cover-space: clamp(6rem, 12vw, 8rem);
+                    padding: var(--cover-space) $space-sm $space-xs;
+                    background: linear-gradient(transparent 2rem, #131627c9 var(--cover-space), #10101df5);
+
+                    .date { font-size: $font-size-base; }
+                    .description {
+                        font-size: $font-size-base;
+                        line-height: $line-height-snug;
+                        margin: .25rem 0 .5rem;
+                    }
                 }
             }
         }
