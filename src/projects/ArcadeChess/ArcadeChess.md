@@ -52,9 +52,15 @@ We got away with designing a quarter of the board. Taine laid out a square and P
 
 Each quadrant's ATmega328PB has 16 sensors to read and nowhere near 16 analogue inputs. Two eight-way multiplexers and a dual op-amp let us select, amplify and read a pair of signals at a time.
 
-The sixteen green boxes on the right of sheet 2 are all copies of the circuit for one square on sheet 3.
+<figure>
 
 ![Arcade Chess schematics](./TeamTwo_ArcadeChess.pdf)
+
+<figcaption>
+    The 4×4 grid on <a href={schematic + "#page=2"} target="_blank">sheet 2</a> is one quadrant.
+    Each green box is a copy of the circuit for a single square on <a href={schematic + "#page=3"} target="_blank">sheet 3</a>.
+</figcaption>
+</figure>
 
 One ESP32 polls all four ATmegas, rotates their readings back the right way round and sends the result to our Rust server over Wi-Fi. We could unplug three quarters of the board and keep debugging the fourth in a browser.
 
