@@ -32,25 +32,23 @@ collaborators:
 <MarkdownLink href="/projects/PrecedentChess" openInNewTab={false}>Precedent Chess</MarkdownLink>
 <MarkdownLink href="https://fallstop.itch.io/entangled-chess">KiwiJam entry</MarkdownLink>
 
-At 9.32 pm on 11 June we came up with a game for our chessboard. By 9.50 we could play it in a browser.
+For the University of Auckland's 2026 ECSE Design Competition, the theme was **Arcade**. Rather than building a single-purpose chess appliance, we wanted a physical, illuminated chessboard we could keep writing new games and variants for.
 
-The chessboard took a little longer.
+The software side moved suspiciously fast. One evening in June we dreamed up our first game, [Precedent Chess](/projects/PrecedentChess): pick up a piece and the board lights up every square anyone has ever moved it to from that exact position in a real game. Eighteen minutes after pitching the idea in Discord, we had a playable browser prototype loaded with three years of Lichess games (it has since grown to roughly 486 million).
 
-The theme for the University of Auckland's 2026 ECSE Design Competition was **Arcade**. We wanted a physical chessboard we could keep writing games for.
+Building a physical chessboard that could actually play it took a little longer.
 
-That first game was [Precedent Chess](/projects/PrecedentChess). The idea was that when you picked up a knight, we'd light up every square someone had actually moved that knight to from that exact position. The prototype knew about three years of games on Lichess. It now knows about 486 million games.
-
-So every square had to be able to sense a piece and light up independently. We put a magnet under each piece and a Hall effect sensor surrounded by four LEDs under each square.
+To support arbitrary chess variants, every square had to sense pieces and light up independently. We put magnets in the base of the pieces and placed a Hall-effect sensor surrounded by four RGB LEDs under each square. A laser-cut wooden grid sits between the PCBs and the acrylic top, isolating each square's light and giving the LEDs enough room to diffuse evenly before hitting the surface.
 
 <Assembly />
 
 ## A quarter of a chessboard
 
-We got away with designing a quarter of the board. Taine laid out a square and Parmjot routed sixteen of them onto a two-layer PCB. We ordered four copies and rotated each one 90° further round. The short LED strips on adjoining PCBs meet to form a bar along each edge.
+Designing a single PCB big enough for 64 squares would have been expensive and awkward to work with, so we cheated and designed a quarter of a chessboard instead. Taine laid out a single smart square and Parmjot routed sixteen of them onto a two-layer 200 mm board. We ordered four identical copies and rotated each one 90° around the centre; the short LED strips along each PCB's outer edges line up to form continuous light bars around the outside of the board.
 
 <Quadrant />
 
-Each quadrant's ATmega328PB has 16 sensors to read and nowhere near 16 analogue inputs. Two eight-way multiplexers and a dual op-amp let us select, amplify and read a pair of signals at a time.
+Each quadrant is managed by an ATmega328PB, which gave us an immediate pin problem: sixteen analogue Hall sensors to read, and nowhere near sixteen ADC inputs. Two eight-way analogue multiplexers and a dual op-amp solved that, letting the microcontroller select, amplify and sample pairs of squares in turn.
 
 <figure>
 
@@ -58,47 +56,45 @@ Each quadrant's ATmega328PB has 16 sensors to read and nowhere near 16 analogue 
 
 <figcaption>
     The 4×4 grid on <a href={schematic + "#page=2"} target="_blank">sheet 2</a> is one quadrant.
-    Each green box is a copy of the circuit for a single square on <a href={schematic + "#page=3"} target="_blank">sheet 3</a>.
+    Each green box is an instance of the single-square circuit on <a href={schematic + "#page=3"} target="_blank">sheet 3</a>.
 </figcaption>
 </figure>
 
-One ESP32 polls all four ATmegas, rotates their readings back the right way round and sends the result to our Rust server over Wi-Fi. We could unplug three quarters of the board and keep debugging the fourth in a browser.
+Only one of the four boards gets an ESP32 populated. It acts as the bus master, polling all four ATmegas over a shared serial link, rotating each quadrant's readings back into standard board coordinates and streaming the live state over Wi-Fi to our Rust server. That modular split turned out to be a lifesaver during bring-up: we could unplug three quarters of the board and keep debugging a single quadrant live in the browser.
 
 <Signals />
 
-Updating 80 LEDs meant [disabling interrupts](https://github.com/questionable-innovations/arcade-chess/blob/main/firmware-atmega/src/lighting.cpp#L74), so each ATmega went deaf for about 2.4 ms. Twenty-five times a second the ESP32 tells all four to update at once, then shuts up for 4 ms.
+Driving 80 addressable LEDs per quadrant came with a classic AVR timing catch. Pushing out the WS2812 data stream meant [disabling interrupts](https://github.com/questionable-innovations/arcade-chess/blob/main/firmware-atmega/src/lighting.cpp#L74), leaving each ATmega completely deaf to serial traffic for about 2.4 ms. To stop packets colliding with LED refreshes, the ESP32 schedules the whole bus: twenty-five times a second it tells all four quadrants to update their lights at once, then stays quiet for 4 ms while they finish.
 
-Each quadrant has a socket for adding modules to that same serial bus. Arushi prototyped a two-sided chess clock that could double as a game selector.
+Each quadrant also breaks that same serial bus out to an expansion socket for plug-in modules. Arushi prototyped a two-sided chess clock that could double as a game selector.
 
-### Which piece did you take?
+### Figuring out what you just captured
 
-To a Hall sensor a queen looks much the same as a pawn. Fortunately our server knows where all the pieces started. It can [try every legal move](https://github.com/questionable-innovations/arcade-chess/blob/main/server/src/game/infer.rs) and see which one leaves the right squares occupied.
+To a Hall sensor, a queen looks much the same as a pawn. Fortunately the server tracks where every piece started, so when a move happens it can [try every legal move](https://github.com/questionable-innovations/arcade-chess/blob/main/server/src/game/infer.rs) and see which one matches the squares that are currently occupied.
 
-Suppose your queen can take either a pawn or a knight. Take the pawn. Now put everything back and take the knight instead. In both cases exactly one square has gone from occupied to empty. **The one your queen was on.**
+The snag is captures. Imagine your queen can take either a pawn or a knight. If you capture the pawn, the only square that changes from occupied to empty between the start and end of the move is the square your queen left behind. If you capture the knight instead, the final occupancy looks identical: again, only the queen's starting square is now empty.
 
-We had to remember which squares went empty *during* the move. For a fraction of a second between lifting the pawn and putting the queen down, the pawn's square is empty too.
+To tell those moves apart, we had to pay attention to what went empty *mid-move*. For a fraction of a second between lifting the captured piece off the board and setting your queen down in its place, the target square drops empty too, giving the server the extra clue it needs.
 
-## KiwiJam
+## KiwiJam and a change of plans
 
-Having decided to hand-solder 320 LEDs, we were running a little behind schedule. KiwiJam, a weekend game jam, was our last-ditch attempt to get the board working for Monday's competition.
-
-We roped [Ara](https://copperore.nz/sidequests) into soldering, found two LEDs on backwards and tracked down a faulty multiplexer.
+Choosing to hand-solder 320 surface-mount LEDs left us running a bit behind schedule. The weekend before Monday's competition happened to be KiwiJam, so we entered the game jam as a last-ditch sprint to get the board finished and playable. We roped [Ara](https://copperore.nz/sidequests) in to help solder, hunted down two LEDs soldered on backwards and tracked down a faulty multiplexer.
 
 ![Playing chess at KiwiJam on Sunday afternoon:full](./prototype.webp)
 
-By Sunday evening half the LEDs were working. On our **best** quarter. Precedent Chess was staying in the browser.
+By Sunday evening, even our **best** quadrant only had half its square LEDs working. Precedent Chess was clearly staying in the browser for now.
 
 ### Five moves each
 
-Arushi had an idea for a game that only needed the lights around the edge. Start halfway through somebody else's game and use the lights to show Stockfish's evaluation. You get five moves each to shift it at least four tenths of a pawn your way. Any less and it's a draw.
+Rather than showing up without a game that matched the hardware we actually had, Arushi came up with a variant that only needed the LED bars around the edge of the board. You start partway through somebody else's real chess game, with the edge lights acting as a live Stockfish evaluation bar. Each player gets five moves to push the evaluation at least four tenths of a pawn in their favour; anything less and the round ends in a draw.
 
-We wanted even positions that were very easy to get wrong. Of the first 740 we found, 185 had nothing left but kings and pawns. At 1.31 am we set the [position miner](https://github.com/questionable-innovations/arcade-chess/tree/main/position-miner) going again.
+For that to feel tense, we needed starting positions that were dead level on paper yet dangerously easy to blunder. Finding them wasn't as simple as filtering for an equal score: of the first 740 candidates our [position miner](https://github.com/questionable-innovations/arcade-chess/tree/main/position-miner) pulled out, 185 were bare king-and-pawn endgames. Late on Sunday night we tightened the filters to require knights, bishops or rooks still on the board and set the miner running again.
 
 <Positions />
 
-## Monday
+## Competition day (and twelve days later)
 
-By morning we had a second game running in the browser. By lunchtime we could talk to two of the four PCBs. That evening we demonstrated the working squares alongside the web game.
+By Monday morning we had our five-move game running in the browser as our KiwiJam entry, and by lunchtime we could talk to two of the four PCBs. That evening we demonstrated the working hardware alongside the web game for the judges.
 
 <HorizontalContainer>
 
@@ -108,10 +104,10 @@ By morning we had a second game running in the browser. By lunchtime we could ta
 
 </HorizontalContainer>
 
-The next day the organisers asked for a page of contact details so the judges could get in touch about internships. We made them a second poster, this time with the four of us on it.
+The presentation went down well enough that the organisers emailed the next day asking for a one-page sheet of contact details so the judges could reach out about internships. We turned that into a second poster, this time with the four of us on it.
 
-At 11.32 pm on 8 August, twelve days after the competition, we finally had a fully working quarter of a chessboard.
+We kept poking at the hardware after the competition wrapped, and twelve days later, late on 8 August, all sixteen squares on a single quadrant finally lit up and sensed together on the bench.
 
 ![All sixteen squares of one quadrant working on the bench on 8 August:center:medium](./quadrant.webp)
 
-Eighteen minutes for the game. 58 days for a quarter of the board.
+Eighteen minutes for the first game; fifty-eight days for a quarter of the board.

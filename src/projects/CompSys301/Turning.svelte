@@ -22,7 +22,7 @@
             height="960"
             aria-label="HorseBot turns and drifts off the projected line beside the laptop"
         ></video>
-        <figcaption>Saturday, 2.06 pm. Twelve minutes after we committed “working u-turns!!”.</figcaption>
+        <figcaption>Saturday afternoon, twelve minutes after we committed “working u-turns!!”.</figcaption>
     </figure>
     <figure>
         <video
@@ -36,7 +36,7 @@
             height="1280"
             aria-label="HorseBot turning at junctions and following the line through the practice maze"
         ></video>
-        <figcaption>Saturday evening. The full practice run we shared at 9.23 pm.</figcaption>
+        <figcaption>Later that evening: HorseBot completing the full practice maze.</figcaption>
     </figure>
 </div>
 

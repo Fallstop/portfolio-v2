@@ -30,21 +30,15 @@ collaborators:
 <MarkdownLink href={report} icon={FileText}>Our report (PDF)</MarkdownLink>
 <MarkdownLink href="https://bt-control.fallstop.workers.dev/" icon={Bluetooth}>Bluetooth control panel</MarkdownLink>
 
-At 5.18 pm on Monday we gave HorseBot seven targets to visit. It stopped a junction early, announced it'd reached the first target and drove straight into a dead end.
+For COMPSYS 301 at the University of Auckland, our team was given a standard lab robot (a PSoC 5LP microcontroller, two geared motors, wheel encoders and motor drivers) and tasked with navigating a maze through a sequence of target locations in order, taking the shortest route.
 
-We had that sorted by 5.40. At 5.41 we found it couldn't leave targets three and seven.
-
-**Our COMPSYS 301 demo was at 5 pm on Tuesday.**
-
-The demo maze had five targets to visit in order, by the shortest route. It was projected onto the lab floor.
-
-Conveniently, as soon as you drive into the maze, it's projected onto the robot. We put four phototransistors over the axle to follow the 15 mm black line and two up front to spot junctions.
+The twist is that the maze isn't taped to the floor; it's projected onto the lab from overhead. Conveniently, the moment you drive into the maze, the lines are projected straight onto the top of the robot itself. That let us mount all six of our phototransistors pointing straight up: four lined up over the wheel axle to track the 15 mm black line, and two at the front corners to spot upcoming junctions early.
 
 <SensorBoard {board} />
 
 ## Following the flicker
 
-For fun, we decided to do all the line detection in analogue. Our microcontroller, a PSoC 5LP, would get one bit per sensor.
+Rather than sampling six analogue channels in firmware, we decided to do all the line detection in analogue hardware so the PSoC would simply receive one clean digital bit per sensor.
 
 <HorizontalContainer>
 
@@ -54,56 +48,56 @@ For fun, we decided to do all the line detection in analogue. Our microcontrolle
 
 </HorizontalContainer>
 
-There was one small issue. **Black with the lab lights on (2.61 V) was brighter than white with them off (1.60 V).**
+That ran straight into a frustrating lighting problem: **black with the lab lights on (2.61 V) was actually brighter than white with them off (1.60 V)**. Any fixed brightness threshold would break the second someone walked past a light switch or a cloud crossed the skylight.
 
 <Scope />
 
-See those pairs of peaks? They repeat 120 times a second. With the lights on or off, white flickers a lot more than black.
+The giveaway is in the oscilloscope trace above. Because of the projector's colour cycle, the signal isn't flat: it has pairs of peaks repeating 120 times a second, and whether the room lights are on or off, white flickers much harder than black.
 
-Taine and Parmjot used a 4.7 Hz high-pass filter to get rid of the steady glow from the room lights. A peak detector bridged the gaps between flashes and a Schmitt trigger gave us our bit.
+Taine and Parmjot built a three-stage analogue circuit around that AC component instead of the DC brightness. A 4.7 Hz high-pass filter strips out the steady glow from the room lights, a buffered peak detector bridges the gaps between flashes, and a Schmitt trigger with 200 mV of hysteresis turns the envelope into a crisp digital output.
 
 <SensorCircuit />
 
-## Turning on the spot
+Once the breadboard circuit was working, we laid out six copies of it onto a custom surface-mount PCB alongside the PSoC headers and Bluetooth module. Populating the board took one long evening with a hot plate, solder paste and an oscilloscope (followed later by a few inevitable bodge wires and cut traces for missed motor-enable pins and onboard capacitors).
 
-With locked anti-phase PWM we could go from full reverse to full forwards by varying a single number, the percentage of each cycle we drove the motor forwards.
+<HorizontalContainer>
 
-To tell a motor to **stop**, we applied full voltage forwards half the time and full voltage backwards the other half.
+![Before: the bare sensor PCB and neat strips of surface-mount parts at the start of the evening:full](./soldering-before.webp)
 
-We tried 60% forwards. Both wheels were still stationary. At 65% the right wheel was doing 208 mm/s and the left one hadn't moved.
+![After: four and a half hours later, with the board populated and the bench looking the part:full](./soldering-after.webp)
+
+</HorizontalContainer>
+
+## Taming two noisy motors
+
+The robot's motor drivers use locked anti-phase PWM, which is convenient because a single duty-cycle number sweeps smoothly from full reverse through stop (50%) to full forwards. The downside is that telling a motor to **stop** means driving full voltage forwards for half of every cycle and full voltage backwards for the other half.
+
+That created both a wide deadband and plenty of mismatch between the two sides. At 60% duty both wheels were still dead still, and by 65% the right wheel was already doing 208 mm/s while the left one hadn't budged. We swept both motors across their full range and used the measured curves as a feedforward model to work backwards from the wheel speeds we actually wanted.
 
 <MotorSweep />
 
-We used those curves to work backwards from the speed we wanted. At 31.3 kHz the whine disappeared, but the wheel encoders disagreed four times as much as at 3.91 kHz. We settled on 3.91 kHz and disabled the drivers whenever we stopped for a bit of peace and quiet.
+We also tested four PWM frequencies to see if we could silence the audible motor whine. Pushing up to 31.3 kHz made the robot completely quiet, but left the two wheel encoders disagreeing four times as much as they did at 3.91 kHz. In the end we kept 3.91 kHz for control accuracy and simply disabled the motor drivers whenever HorseBot stopped, giving everyone in the lab a bit of peace and quiet.
+
+## Turning on the spot
 
 <Turning>
 
-Three days out from the demo we could turn through 180° and end up beside the line.
+Keeping HorseBot moving in a straight line meant running a PD controller that held the **difference** between the two wheel encoder counts close to zero. Pivoting on the spot is the opposite problem: one wheel spins forwards while the other reverses, so without a second controller keeping their **sum** close to zero, the robot drifted sideways off the line during 180° turns.
 
-To drive straight we kept the **difference** between the wheel encoder counts close to zero. During a pivot one wheel goes backwards, so we added a second controller to keep their **sum** at zero.
+Three days before the demo we could pull off a clean U-turn and still end up parked beside the line. Part of the trouble was sampling lag: at 200°/s HorseBot rotates 10° between our regular 50 ms encoder updates, so during turns we switched to reading the hardware counters directly every millisecond.
 
-At 200°/s HorseBot could turn 10° between our 50 ms encoder samples. We started reading the counters directly every millisecond during a turn.
-
-By Saturday evening we could get through a whole maze.
+With both fixes in place, HorseBot was navigating full practice mazes by Saturday evening.
 
 </Turning>
 
-## Monday afternoon
+## The Monday afternoon bug hunt
 
-Here's the test we sent over Bluetooth at 5.18. Ari's pathfinding code worked out the route in orange. We were aiming for the blue 1 and got as far as the red circle.
+To save reflashing the PSoC every time we wanted to test a different map or target sequence, we built a WebBLE control panel that sent routes over Bluetooth and logged live telemetry. The afternoon before Tuesday's 5 pm demo, we sent over a seven-target test route: Ari's pathfinding laid out the orange path to target 1, and HorseBot stopped a junction early, happily announced it had arrived, and drove straight into a dead end.
 
 ![The first leg of our test route, with the junction where we stopped circled in red:full](./bluetooth.webp)
 
-We put the old braking calibration back and fixed a U-turn bug. One encoder tick the wrong way could wrap the angle left to turn from −180° to +180°. HorseBot took the change of sign to mean it had finished turning. We started adding up how far it had actually turned.
+Two separate bugs turned out to be hiding in that run. First, we restored our earlier braking calibration and tracked down a nasty angle-wrapping bug on U-turns: a single encoder tick in the wrong direction could wrap the remaining turn angle from −180° to +180°, which HorseBot read as a sign change meaning the turn was finished. Switching to accumulating how far the robot had actually turned solved it.
 
-By 5.40 we could reach targets three and seven. Getting off them was another matter.
+That got us cleanly to targets three and seven, only to reveal a second bug: once HorseBot reached them, it refused to leave. We had started using the pivot controller to pull the robot back whenever it coasted past a stop, which worked so well that all four axle sensors landed dead-centre on the black line at a junction. Four black readings gave us `1111`, which hit a `break` in our steering switch statement and dropped straight into the code for having lost the line. HorseBot was waiting for its sensors to change before moving, and needed to move for its sensors to change.
 
-We'd started using the pivot controller to pull HorseBot back if it coasted past a stop. That let us land all four axle sensors squarely on the black line at a junction.
-
-Four black readings gave us `1111`. A `break` in that case took us straight out of our steering logic and into the code that said we'd lost the line.
-
-We were waiting for the sensor reading to change before moving. We had to move for the reading to change.
-
-At 5.57 pm we changed `break` to `return 0` for zero steering correction. That night we made it through Parmjot's ten-target torture test three times.
-
-On Tuesday HorseBot made it through the demo maze. We did have to stop once to plug a battery back in.
+Swapping that `break` for `return 0` (zero steering correction) unlocked it in about a minute. Later that night HorseBot sailed through Parmjot's ten-target torture test three times in a row, and on Tuesday afternoon it made it all the way through the demo maze, with only one brief pause to plug a loose battery back in.
