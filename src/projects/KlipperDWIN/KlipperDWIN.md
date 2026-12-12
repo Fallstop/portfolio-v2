@@ -1,8 +1,8 @@
 ---
 date: "2026-11-22"
 title: "Klipper DWIN"
-subtitle: "Putting the knob on my Ender-3 back to work."
-description: "A custom UI for the stock Ender-3 V2 screen and knob."
+subtitle: "Getting the screen on our Ender-3 working again."
+description: "A Klipper interface for the original screen and knob on our Ender-3 V2."
 tags: ["Hardware", "Software", "Python", "C/C++", "3D Printing"]
 authors:
   - Jasper M-W
@@ -13,19 +13,28 @@ authors:
     import MarkdownLink from "$md/MarkdownLink.svelte";
 </script>
 
-After moving my Ender-3 to Klipper I could control it from anywhere in the house. Standing right in front of it was a bit awkward.
+<MarkdownLink href="https://github.com/Fallstop/klipper-dwin">Code and installation</MarkdownLink>
+<MarkdownLink href="https://github.com/Fallstop/klipper-dwin/blob/main/screenshots/sheet.png">All the screens</MarkdownLink>
+
+Once we'd put Klipper on the Ender-3 V2 in our flat, we could check on a print from bed. The screen on the printer had gone blank though, so even standing right in front of it you had to get your phone out.
+
+We wanted the screen and the knob back. A little preview of what we were printing would be nice too.
 
 <HorizontalContainer>
 
-![The stock DWIN screen showing the nozzle heating to 220 degrees:full](./heating.webp)
+![Our Ender-3 printing the slotted panel pictured on its screen:full](./printing.webp)
 
-![The printer making the slotted panel pictured on its screen:full](./printing.webp)
+![The same panel on the original display as the nozzle heats up:full](./heating.webp)
 
 </HorizontalContainer>
 
-I wrote a little Python UI and a bridge through the printer's microcontroller so I could use the original V2 DWIN screen, knob and ribbon cable.
+## Getting that little blue picture onto the screen
 
-My favourite bit is the big number. While you're waiting for the printer to heat up, it's the temperature of whichever heater has furthest to go. Once the print starts, it's the percentage done.
+The screen is a little computer in its own right. You can ask it to draw some text, fill a rectangle or even display a JPEG. We wrote the interface in Python on the Orange Pi that runs Klipper. A small bridge on the printer's microcontroller passes the drawing commands along the original ribbon cable and sends knob turns back the other way.
+
+The catch was that a single thumbnail could take a second to send. That's a long time to wait for a menu to move when you've just turned the knob.
+
+So we send the picture in little pieces, letting the knob jump the queue. Once the picture is in the screen's memory, drawing it again takes **13 bytes**.
 
 <HorizontalContainer>
 
@@ -37,8 +46,6 @@ My favourite bit is the big number. While you're waiting for the printer to heat
 
 </HorizontalContainer>
 
-These came from an emulator that reads the same bytes as the screen. The vase goes over the wire once as a JPEG. Drawing it again costs 13 bytes.
+These are from an emulator we wrote to read the same bytes as the display. While the printer heats up, the big number tells you the temperature of whichever heater has furthest to go. Once the print starts it becomes the percentage printed.
 
-The microcontroller can draw that last screen by itself, even if the host has crashed.
-
-<MarkdownLink href="https://github.com/Fallstop/klipper-dwin">Code and installation</MarkdownLink>
+The last screen is a bit special. The printer's microcontroller draws it all by itself. Even if the Pi has fallen over, you can still walk up to the printer and see that it's shut down.
