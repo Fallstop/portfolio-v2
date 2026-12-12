@@ -1,7 +1,7 @@
 ---
 date: "2026-07-27"
 title: "Arcade Chess"
-subtitle: "Five moves each. Then Stockfish picks a winner."
+subtitle: "Five moves each. Stockfish gets the last word."
 description: "Skip the opening and play five moves of somebody else’s game."
 highlight: true
 tags: ["Hardware", "Software", "Rust", "C/C++", "Svelte", "TypeScript", "Chess", "UoA"]
@@ -27,7 +27,7 @@ We were at KiwiJam, with 320 LEDs to get working by Monday's engineering design 
 
 ![Two people playing on the partly lit chessboard at KiwiJam:full](./prototype.webp)
 
-We wanted to squeeze a game of chess into a couple of minutes. The board lights up a position from somebody else's game on Lichess. Set up the pieces, play five moves each and see who's pulled the evaluation bar around the edge in their direction.
+We wanted to squeeze a game of chess into a couple of minutes. The board lights up a position from somebody else's game on Lichess. Set up the pieces and play five moves each. The LEDs around the edge are a Stockfish evaluation bar. Pull it far enough your way and you win. If it barely moves, you draw.
 
 I searched [a month's worth of games](https://database.lichess.org/) for positions Stockfish reckoned were dead even. I got an awful lot of kings and pawns. At 1.31 am I tried again with 10 to 15 pieces and ended up with 4,165 positions. Here's one.
 
