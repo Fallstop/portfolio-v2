@@ -22,11 +22,12 @@ collaborators:
     import Positions from "./Positions.svelte";
     import HorizontalContainer from "$md/HorizontalContainer.svelte";
     import MarkdownLink from "$md/MarkdownLink.svelte";
+    import schematic from "./TeamTwo_ArcadeChess.pdf?url";
     import poster from "./poster.webp";
 </script>
 
 <MarkdownLink href="https://github.com/questionable-innovations/arcade-chess">GitHub</MarkdownLink>
-<MarkdownLink href="https://github.com/questionable-innovations/arcade-chess/blob/main/docs/TeamTwo_ArcadeChess.pdf" icon={FileText}>Schematics</MarkdownLink>
+<MarkdownLink href={schematic} icon={FileText}>Schematics (PDF)</MarkdownLink>
 <MarkdownLink href={poster} icon={Image}>Competition poster</MarkdownLink>
 <MarkdownLink href="/projects/PrecedentChess" openInNewTab={false}>Precedent Chess</MarkdownLink>
 <MarkdownLink href="https://fallstop.itch.io/entangled-chess">KiwiJam entry</MarkdownLink>
@@ -50,6 +51,10 @@ We got away with designing a quarter of the board. Taine laid out a square and P
 <Quadrant />
 
 Each quadrant's ATmega328PB has 16 sensors to read and nowhere near 16 analogue inputs. Two eight-way multiplexers and a dual op-amp let us select, amplify and read a pair of signals at a time.
+
+The sixteen green boxes on the right of sheet 2 are all copies of the circuit for one square on sheet 3.
+
+![Arcade Chess schematics](./TeamTwo_ArcadeChess.pdf)
 
 One ESP32 polls all four ATmegas, rotates their readings back the right way round and sends the result to our Rust server over Wi-Fi. We could unplug three quarters of the board and keep debugging the fourth in a browser.
 
