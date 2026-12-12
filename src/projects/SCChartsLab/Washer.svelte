@@ -3,99 +3,67 @@
     import type { ResponsiveImage } from "$lib/types";
 
     let { kieler, lab }: { kieler: ResponsiveImage; lab: ResponsiveImage } = $props();
-
-    const site = "https://sccharts.jmw.nz";
-    // Replay the screenshots' inputs (idle, start, full, idle). The guide's default tour fills a tick later.
-    const example = "example=learn/hierarchy/washer";
-    const run = "#run=N4IgbiBcCMA0IEMAuUAs8WQNqgM5IQCdMAzBAG1wFN4SBXc8qMymkJASwFsqBVAB2YVqAX1h4CxKEkJ0qYiUVLC29RtNnzxINU0gtRAXRFA";
-    const modes = ["KIELER", "SCCharts Lab", "Run it"];
-    let mode = $state(modes[1]);
-    let frame: HTMLIFrameElement | undefined = $state();
-    let height = $state(590);
-
-    function resize(event: MessageEvent) {
-        if (!frame || event.source !== frame.contentWindow || event.origin !== site) return;
-        const message = event.data;
-        if (message?.type !== "sccharts-lab" || message.version !== 1 || message.event !== "resize") return;
-        if (Number.isFinite(message.height)) height = Math.max(320, Math.min(1200, message.height));
-    }
 </script>
 
-<svelte:window onmessage={resize} />
-
 <figure>
-    <div role="group" aria-label="Washing machine simulation">
-        {#each modes as name}
-            <button type="button" aria-pressed={mode === name} onclick={() => mode = name}>{name}</button>
-        {/each}
+    <div class="histories">
+        <div class="original">
+            <b>KIELER</b>
+            <MarkdownImage
+                src={kieler}
+                sizes="1440px"
+                alt="KIELER’s simulation sidebar lists full as false, true, false, false and motor as true, true, false, false. Newest first.:raw:borderless"
+            />
+        </div>
+        <div class="fork">
+            <b>SCCharts Lab</b>
+            <MarkdownImage
+                src={lab}
+                sizes="1440px"
+                alt="The same run in SCCharts Lab. In column three both full and motor turn green. In column four only motor is green.:raw:borderless"
+            />
+        </div>
     </div>
-    {#if mode === "Run it"}
-        <iframe
-            bind:this={frame}
-            src="{site}/embed/?{example}&view=sim&height=auto{run}"
-            title="Step through the washing machine in SCCharts Lab"
-            {height}
-        ></iframe>
-        <figcaption>
-            Step back to tick 2, then forwards to tick 3. Watch the motor as the drum fills.
-            <a href="{site}/playground/?{example}{run}">Open in the playground</a>
-        </figcaption>
-    {:else}
-        {@const original = mode === "KIELER"}
-        <MarkdownImage
-            src={original ? kieler : lab}
-            alt={original
-                ? "The KIELER simulation history lists four comma-separated values per variable in the bottom left:full:borderless"
-                : "SCCharts Lab highlights Washing in red and shows the motor switching on in column three:full:borderless"}
-        />
-        <figcaption>
-            {original
-                ? "KIELER in VS Code. Look for the motor history at the bottom left."
-                : "In column three, full and motor both go green. One tick later the motor is still on."}
-            <noscript>
-                <a href={kieler.full.src}>View the KIELER screenshot</a>
-            </noscript>
-        </figcaption>
-    {/if}
+    <figcaption>The same four ticks in both VS Code extensions. Open either screenshot to see the whole window.</figcaption>
 </figure>
 
-<style lang="scss">
-    [role="group"] {
-        display: flex;
-        width: fit-content;
-        max-width: 100%;
-        padding: .25rem;
-        margin: 0 auto 1rem;
-        border-radius: .6rem;
-        background: #f0eef2;
-
-        @media (scripting: none), print { display: none; }
+<style>
+    .histories {
+        display: grid;
+        grid-template-columns: 310fr 535fr;
+        gap: 1.25rem;
     }
-    button {
-        min-height: 2.75rem;
-        border: none;
-        padding: .375rem clamp(.5rem, 2vw, 1rem);
-        color: $primary-color;
-        background: transparent;
-        font: inherit;
-        font-weight: $font-weight-semibold;
-        font-size: $font-size-sm;
-        cursor: pointer;
-        border-radius: .375rem;
-
-        &[aria-pressed="true"] {
-            background: $primary-color;
-            color: white;
-        }
-        &:focus-visible {
-            outline-offset: .125rem;
-        }
-    }
-    iframe, figure :global(img) {
+    b {
         display: block;
-        box-sizing: border-box;
-        width: 100%;
-        border: 1px solid $mid-tone;
-        border-radius: $border-radius;
+        margin-bottom: .45rem;
+        color: #536075;
+        font: 700 .95rem ui-monospace, monospace;
+    }
+    /* Show the simulation histories at the same scale. Keep the original
+       screenshots in the lightbox, including the source and diagram. */
+    .original { --width: 310; --left: 73; --top: 642; }
+    .fork { --width: 535; --left: 563; --top: 763; }
+    .histories :global(a) {
+        display: block;
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: var(--width) / 240;
+        outline: 1px solid #dce2ec;
+        border-radius: .35rem;
+    }
+    .histories :global(a:focus-visible) { outline: 2px solid #1769d6; }
+    .histories :global(img) {
+        position: absolute;
+        max-width: none;
+        width: calc(1440 / var(--width) * 100%);
+        left: calc(-100% * var(--left) / var(--width));
+        top: calc(-100% * var(--top) / 240);
+        height: auto;
+    }
+    @media (max-width: 48rem) {
+        .histories { grid-template-columns: 100%; }
+        .original, .fork { width: 100%; margin-inline: auto; }
+        .original { max-width: 20rem; }
+        .fork { max-width: 34rem; }
     }
 </style>

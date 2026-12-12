@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sc-diagram" viewBox="-6 -6 312.08 211.32" width="390.1" height="264.15" role="img" aria-labelledby="sc-Turnstile-15jshv-title sc-Turnstile-15jshv-desc">
+<title id="sc-Turnstile-15jshv-title">SCChart Turnstile</title>
+<desc id="sc-Turnstile-15jshv-desc">States: Locked (initial), Unlocked. Transitions: Locked to Unlocked: coin / unlocked = true; Unlocked to Locked: push / unlocked = false; passed += 1.</desc>
+<style>
+.sc-diagram{overflow:visible;font-family:Arial,sans-serif;}
+text{font-kerning:none;font-variant-ligatures:none;font-feature-settings:'kern' 0, 'liga' 0, 'calt' 0;font-optical-sizing:none;letter-spacing:0;word-spacing:0;text-rendering:geometricPrecision;white-space:pre;fill:#000;font-weight:400;}
+.sc-bold, .sc-kw{font-weight:700;}
+.sc-kw{fill:#730041;}
+.sc-title, .sc-state-label{fill:#000;}
+.sc-edge-label{fill:#000;}
+.sc-shape{stroke:#bebebe;stroke-width:1;}
+.sc-initial > .sc-shape{stroke:#000;}
+.sc-initial > .sc-shape:not(.sc-final-inner){stroke-width:3;}
+.sc-shadow{fill:#000;opacity:0.12;}
+.sc-shape{fill:none;}
+.sc-root > .sc-shape{fill:#f8f9fd;stroke:#bebebe;}
+.sc-fill-top, .sc-fill{stroke:none;}
+.sc-fill{fill:#cddcf3;}
+.sc-fill-top{fill:#f8f9fd;}
+.sc-superstate > .sc-fill{fill:#cddcf3;}
+.sc-superstate > .sc-fill-top{fill:#f8f9fd;}
+.sc-region-frame{fill:#fff;stroke:#bebebe;stroke-width:1;}
+.sc-region-corner{fill:#bebebe;}
+.sc-region-corner-mark{stroke:#fff;stroke-width:1.4;fill:none;}
+.sc-edge, .sc-edge-hit{fill:none;stroke-linecap:butt;}
+.sc-edge{stroke:#000;stroke-width:2;}
+.sc-edge-hit{stroke:transparent;stroke-width:12;}
+.sc-arrow{fill:#000;stroke:#000;stroke-width:2;stroke-linejoin:round;}
+.sc-label-bg{fill:rgb(255 255 255 / 0.86);}
+.sc-label-bars{stroke:#bebebe;stroke-width:1;fill:none;}
+.sc-label-arrow{fill:#bebebe;}
+.sc-state.is-active:not(.sc-root) > .sc-shape{stroke:#d3202f;stroke-width:3;filter:drop-shadow(0 0 4px rgb(211 32 47 / 0.45));}
+.sc-state.is-active.sc-initial > .sc-shape{stroke-width:4.5;}
+.sc-simple.is-active > .sc-fill, .sc-simple.is-active > .sc-fill-top{fill:#ffe9ec;}
+.sc-state.is-active > .sc-state-label{font-weight:800;}
+.sc-state.is-entered:not(.sc-root) > .sc-shadow{fill:#2b6cc4;opacity:0.35;}
+.sc-state.is-exited:not(.is-active):not(.sc-root) > .sc-shape{stroke:#2b6cc4;stroke-width:2;}
+.sc-state.is-exited:not(.is-active):not(.sc-root) >:is(.sc-fill, .sc-fill-top){fill:color-mix(in srgb, #2b6cc4 16%, #f8f9fd);}
+.sc-superstate.is-exited:not(.is-active):not(.sc-root) >:is(.sc-fill, .sc-fill-top){fill:color-mix(in srgb, #2b6cc4 8%, #f8f9fd);}
+.sc-transition.is-taken > .sc-edge{stroke:#2b6cc4;stroke-width:4;filter:drop-shadow(0 0 3px color-mix(in srgb, #2b6cc4 55%, transparent));}
+.sc-transition.is-taken > .sc-arrow{fill:#2b6cc4;stroke:#2b6cc4;stroke-width:2.5;}
+.sc-transition.is-taken .sc-label-bg{stroke:#2b6cc4;stroke-width:1.5;}
+.sc-transition.is-taken .sc-label-bars{stroke:#2b6cc4;}
+</style>
+<defs><linearGradient id="sc-Turnstile-15jshv-fade-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="sc-Turnstile-15jshv-fade" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox" x="0" y="0" width="1" height="1">
+<rect width="1" height="1" fill="url(#sc-Turnstile-15jshv-fade-g)"/></mask></defs>
+<g class="sc-state sc-root sc-superstate is-active">
+<rect class="sc-shadow" x="3" y="3" width="300.08" height="199.32" rx="8"/>
+<rect class="sc-shape" x="0" y="0" width="300.08" height="199.32" rx="8"/>
+<text class="sc-text sc-title" y="19.48" font-size="11"><tspan x="128.89">Turnstile</tspan></text>
+<text class="sc-text sc-declaration" y="38.06" font-size="10"><tspan x="8" class="sc-kw">input bool</tspan><tspan x="59.02">coin, push</tspan></text>
+<text class="sc-text sc-declaration" y="52.26" font-size="10"><tspan x="8" class="sc-kw">output bool</tspan><tspan x="65.5">unlocked = false</tspan></text>
+<text class="sc-text sc-declaration" y="66.46" font-size="10"><tspan x="8" class="sc-kw">output int</tspan><tspan x="57.31">passed = 0</tspan></text>
+<g class="sc-region">
+<rect class="sc-region-frame" x="7" y="72.22" width="286.08" height="120.1"/>
+<path class="sc-region-corner" d="M7.5 72.72L7.5 92.22L27 72.72Z"/>
+<path class="sc-region-corner-mark" d="M10 78.22h5"/>
+<g class="sc-state sc-simple sc-initial is-active is-entered">
+<rect class="sc-shadow" x="20" y="114.59" width="56.87" height="34" rx="17"/>
+<rect class="sc-fill" x="17" y="111.59" width="56.87" height="34" rx="17"/>
+<rect class="sc-fill-top" x="17" y="111.59" width="56.87" height="34" rx="17" mask="url(#sc-Turnstile-15jshv-fade)"/>
+<rect class="sc-shape" x="17" y="111.59" width="56.87" height="34" rx="17"/>
+<text class="sc-text sc-state-label sc-bold" y="132.26" font-size="11"><tspan x="27">Locked</tspan></text></g>
+<g class="sc-state sc-simple is-exited">
+<rect class="sc-shadow" x="217.95" y="114.59" width="68.13" height="34" rx="17"/>
+<rect class="sc-fill" x="214.95" y="111.59" width="68.13" height="34" rx="17"/>
+<rect class="sc-fill-top" x="214.95" y="111.59" width="68.13" height="34" rx="17" mask="url(#sc-Turnstile-15jshv-fade)"/>
+<rect class="sc-shape" x="214.95" y="111.59" width="68.13" height="34" rx="17"/>
+<text class="sc-text sc-state-label sc-bold" y="132.26" font-size="11"><tspan x="224.95">Unlocked</tspan></text></g>
+<g class="sc-transition">
+<path class="sc-edge" d="M73.87 122.92C83.87 101.22 88.87 101.22 99.79 101.22C110.72 101.22 127.56 101.22 144.41 101.22C161.26 101.22 178.1 101.22 189.03 101.22C199.95 101.22 204.95 101.22 214.95 122.92"/>
+<path class="sc-arrow" d="M214.3 114.41L212.92 118.57L208.85 116.92L214.93 122.93Z"/>
+<g class="sc-label">
+<rect class="sc-label-bg" x="93.87" y="82.22" width="93.42" height="36.24"/>
+<path class="sc-label-bars" d="M94.37 82.22V118.46M186.79 82.22V118.46"/>
+<path class="sc-label-arrow" d="M187.29 96.34L191.29 100.34L187.29 104.34Z"/>
+<text class="sc-text sc-edge-label sc-bold" y="96.2" font-size="11"><tspan x="95.87">coin</tspan></text>
+<text class="sc-text sc-edge-label sc-bold" y="111.82" font-size="11"><tspan x="95.87">/ unlocked = true</tspan></text></g></g>
+<g class="sc-transition is-taken">
+<path class="sc-edge" d="M214.95 134.26C204.95 155.96 199.95 155.96 189.03 155.96C178.1 155.96 161.26 155.96 144.41 155.96C127.56 155.96 110.72 155.96 99.79 155.96C88.87 155.96 83.87 155.96 73.87 134.26"/>
+<path class="sc-arrow" d="M74.52 142.77L75.9 138.61L79.97 140.26L73.89 134.25Z"/>
+<g class="sc-label">
+<rect class="sc-label-bg" x="93.87" y="129.46" width="101.08" height="51.86"/>
+<path class="sc-label-bars" d="M94.37 129.46V181.32M194.45 129.46V181.32"/>
+<path class="sc-label-arrow" d="M93.87 151.39L89.87 155.39L93.87 159.39Z"/>
+<text class="sc-text sc-edge-label sc-bold" y="143.44" font-size="11"><tspan x="95.87">push</tspan></text>
+<text class="sc-text sc-edge-label sc-bold" y="159.06" font-size="11"><tspan x="95.87">/ unlocked = false;</tspan></text>
+<text class="sc-text sc-edge-label sc-bold" y="174.68" font-size="11"><tspan x="102.76">passed += 1</tspan></text></g></g></g></g></svg>
