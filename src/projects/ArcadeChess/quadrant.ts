@@ -1,6 +1,6 @@
 import {
-    AmbientLight, DirectionalLight, InstancedMesh, Mesh, MeshStandardMaterial,
-    PerspectiveCamera, Scene, WebGLRenderer
+    AmbientLight, DirectionalLight, InstancedMesh, type Material, Mesh,
+    NeutralToneMapping, PerspectiveCamera, Scene, WebGLRenderer
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -14,7 +14,7 @@ const views = {
     Back: [0, 0, -4],
     Square: [0.4, 0.4, 0.85],
     Multiplexers: [0.205, -0.211, -1.21],
-    Amplifier: [0.404, -0.306, -0.43],
+    Amplifier: [0.404, -0.306, -0.34],
     ATmega: [0.246, -0.2, -0.59],
     ESP32: [-0.87, 0.63, -0.65]
 };
@@ -26,12 +26,16 @@ export async function inspect(canvas: HTMLCanvasElement, onView: (view: View) =>
 
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const { scene: board } = await loader.loadAsync(model);
+    const components = board.getObjectByName("Components");
+    if (!components) throw new Error("Missing PCB assembly");
+
     const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, 1.5), 2));
+    renderer.toneMapping = NeutralToneMapping;
     const scene = new Scene();
     const camera = new PerspectiveCamera(32, 1, 0.02, 20);
     const controls = new OrbitControls(camera, canvas);
-    controls.minDistance = 0.25;
+    controls.minDistance = 0.14;
     controls.maxDistance = 7;
     controls.zoomToCursor = true;
     controls.rotateSpeed = 0.65;
@@ -39,21 +43,11 @@ export async function inspect(canvas: HTMLCanvasElement, onView: (view: View) =>
     // Undo glTF's Y-up conversion to align the presets with the CAD coordinates.
     board.rotation.x = Math.PI / 2;
     scene.add(board);
-    const key = new DirectionalLight(0xfff7ee, 1.95);
+    const key = new DirectionalLight(0xfff7ee, 1.7);
     key.position.set(-2, 3, 4);
     const fill = new DirectionalLight(0xedf7ff, 1.95);
     fill.position.set(2, 3, -4);
-    scene.add(new AmbientLight(0xffffff, 1.96), key, fill);
-
-    const materials = new Set<MeshStandardMaterial>();
-    board.traverse((object) => {
-        if (object instanceof Mesh) {
-            for (const material of [object.material].flat()) {
-                materials.add(material);
-                if (material.map) material.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-            }
-        }
-    });
+    scene.add(new AmbientLight(0xffffff, 1.85), key, fill);
 
     function lookAt(view: View) {
         const [x, y, z] = views[view];
@@ -65,23 +59,29 @@ export async function inspect(canvas: HTMLCanvasElement, onView: (view: View) =>
 
     // Nothing moves until a reader interacts with the PCB.
     function draw() {
+        // Keep the thin copper and solder layers distinct at both ends of the zoom range.
+        camera.near = controls.getDistance() * 0.05;
+        camera.updateProjectionMatrix();
         renderer.render(scene, camera);
     }
+
+    const setPartsVisible = (visible: boolean) => {
+        components.visible = visible;
+        draw();
+    };
 
     function resize() {
         const { clientWidth: width, clientHeight: height } = canvas;
         if (!width || !height) return;
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
-        camera.updateProjectionMatrix();
         draw();
     }
 
+    lookAt("Front");
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     controls.addEventListener("change", draw);
-    resize();
-    lookAt("Front");
 
     function zoom(factor: number) {
         camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);
@@ -108,18 +108,17 @@ export async function inspect(canvas: HTMLCanvasElement, onView: (view: View) =>
         canvas.removeEventListener("keydown", keydown);
         controls.removeEventListener("change", draw);
         controls.dispose();
+        const materials = new Set<Material>();
         board.traverse((object) => {
             if (object instanceof Mesh) {
                 object.geometry.dispose();
                 if (object instanceof InstancedMesh) object.dispose();
+                for (const material of [object.material].flat()) materials.add(material);
             }
         });
-        for (const material of materials) {
-            material.map?.dispose();
-            material.dispose();
-        }
+        for (const material of materials) material.dispose();
         renderer.dispose();
     }
 
-    return { lookAt, zoom, dispose };
+    return { lookAt, zoom, setPartsVisible, dispose };
 }

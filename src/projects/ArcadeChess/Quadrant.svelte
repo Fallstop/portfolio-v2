@@ -1,8 +1,9 @@
 <script lang="ts">
     import { onMount, tick } from "svelte";
     import { Box, ZoomIn, ZoomOut, X } from "@lucide/svelte";
-    import sensors from "./sensors.webp";
-    import cpu from "./cpu.webp";
+    import MarkdownImage from "$lib/components/markdown/MarkdownImage.svelte";
+    import sensors from "./sensors.webp?responsive=gallery";
+    import cpu from "./cpu.webp?responsive=gallery";
     import type { inspect, View } from "./quadrant";
 
     const captions: Record<View, string> = {
@@ -10,7 +11,7 @@
         Back: "The tracks from the sixteen sensors converge on the two multiplexers either side of the ATmega.",
         Square: "The little black component between the four LEDs is an SS49E Hall effect sensor.",
         Multiplexers: "B1 and B2, above and below the microcontroller, each select one of eight sensors.",
-        Amplifier: "U5 amplifies the two readings around a midpoint of 2.5 V. Flip a magnet over and the voltage swings the other way.",
+        Amplifier: "U3 amplifies the two readings around a midpoint of 2.5 V. Flip a magnet over and the voltage swings the other way.",
         ATmega: "U4 reads the sensors and runs the lights on this quadrant. The silver can on the left is its 16 MHz crystal.",
         ESP32: "We fitted this Wi-Fi module to just one of the four boards. It talks to all four ATmegas over the same serial bus."
     };
@@ -21,6 +22,7 @@
     let mounted = $state(false);
     let loading = $state(false);
     let failed = $state(false);
+    let showParts = $state(true);
 
     onMount(() => {
         mounted = true;
@@ -30,10 +32,16 @@
         };
     });
 
+    function toggleParts() {
+        showParts = !showParts;
+        viewer?.setPartsVisible(showParts);
+    }
+
     async function toggle() {
         if (viewer) {
             viewer.dispose();
             viewer = undefined;
+            showParts = true;
             return;
         }
         loading = true;
@@ -55,12 +63,14 @@
 
 <figure>
     <div class="faces" hidden={!!viewer}>
-        <a href={sensors} data-lightbox-single data-pswp-width="1512" data-pswp-height="1512">
-            <img src={sensors} width="1512" height="1512" loading="lazy" alt="The playing side of a quadrant. Four LEDs surround each Hall sensor, with two more rows of LEDs along the edges." />
-        </a>
-        <a href={cpu} data-lightbox-single data-pswp-width="1512" data-pswp-height="1512">
-            <img src={cpu} width="1512" height="1512" loading="lazy" alt="Tracks on the underside lead to the multiplexers and ATmega in the middle. The ESP32 is in the top right." />
-        </a>
+        <MarkdownImage
+            src={sensors} sizes="(min-width: 930px) 432px, 48vw"
+            alt="The playing side of a quadrant. Four LEDs surround each Hall sensor, with two more rows of LEDs along the edges.:full:borderless"
+        />
+        <MarkdownImage
+            src={cpu} sizes="(min-width: 930px) 432px, 48vw"
+            alt="Tracks on the underside lead to the multiplexers and ATmega in the middle. The ESP32 is in the top right.:full:borderless"
+        />
     </div>
     <canvas
         bind:this={canvas}
@@ -84,8 +94,11 @@
                     {#each views as view}
                         <button type="button" aria-pressed={active === view} onclick={() => viewer?.lookAt(view)}>{view}</button>
                     {/each}
-                    <button type="button" aria-label="Zoom out" onclick={() => viewer?.zoom(1.35)}><ZoomOut size={18} /></button>
-                    <button type="button" aria-label="Zoom in" onclick={() => viewer?.zoom(1 / 1.35)}><ZoomIn size={18} /></button>
+                    <div class="inspection">
+                        <button type="button" onclick={toggleParts}>{showParts ? "Hide parts" : "Show parts"}</button>
+                        <button type="button" aria-label="Zoom out" onclick={() => viewer?.zoom(1.35)}><ZoomOut size={18} /></button>
+                        <button type="button" aria-label="Zoom in" onclick={() => viewer?.zoom(1 / 1.35)}><ZoomIn size={18} /></button>
+                    </div>
                 {/if}
             {/if}
         </div>
@@ -93,7 +106,7 @@
     <figcaption>
         {#if viewer}
             <span aria-live="polite">{captions[active]}</span>
-            Drag or use the arrow keys to rotate. Right-drag to pan.
+            Drag or use the arrow keys to rotate. Right-drag or use two fingers to pan.
         {:else}
             The two sides of the same 200 mm board. Only one of the four gets the ESP32, the silver module at the top right.
         {/if}
@@ -101,13 +114,12 @@
 </figure>
 
 <style lang="scss">
-    .faces:not([hidden]) {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
+    .faces {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1rem;
+        &:not([hidden]) { display: grid; }
+        :global(img) { display: block; cursor: zoom-in; }
     }
-
-    img { width: 100%; height: auto; display: block; cursor: zoom-in; }
 
     canvas:not([hidden]) {
         display: block;
@@ -118,14 +130,19 @@
         &:active { cursor: grabbing; }
     }
 
-    .tools {
+    .tools, .inspection {
         display: flex;
-        flex-wrap: wrap;
         gap: .35rem;
         align-items: center;
         justify-content: center;
+    }
+
+    .tools {
+        flex-wrap: wrap;
         margin-top: .875rem;
     }
+
+    .inspection button:first-child { min-width: 6rem; }
 
     figcaption span {
         display: block;
@@ -154,11 +171,11 @@
     }
 
     @media (max-width: 520px) {
-        .faces:not([hidden]) { gap: .5rem; }
+        .faces { gap: .5rem; }
     }
 
     @media print {
         canvas, .tools { display: none !important; }
-        .faces[hidden] { display: flex; gap: 1rem; }
+        .faces[hidden] { display: grid; }
     }
 </style>
