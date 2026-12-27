@@ -1,9 +1,9 @@
 /**
  * Proof-of-Render (PoR) — server side.
  *
- * Centerpiece anti-bot mechanism for the contact form. The contact route's
- * `load()` calls {@link issueToken} to mint a fresh, HMAC-signed token that is
- * embedded in a hidden field. On submit, {@link verifyPoR} re-derives and
+ * Centerpiece anti-bot mechanism for the contact form. The contact page
+ * fetches a fresh, HMAC-signed token from `/api/contact`, minted by
+ * {@link issueToken}, and embeds it in a hidden field. On submit, {@link verifyPoR} re-derives and
  * re-checks everything statelessly on the edge:
  *
  *   L1  signature  — token must be signed by us (forgery => hard drop)
@@ -87,7 +87,7 @@ function ctEq(a: string, b: string): boolean {
 	return diff === 0;
 }
 
-/** Mint a signed render token. Call from the contact route's `load()`. */
+/** Mint a signed render token. Call from `GET /api/contact`. */
 export async function issueToken(): Promise<string> {
 	const nonce = crypto.randomUUID();
 	const iat = Date.now();

@@ -1,21 +1,30 @@
 <script lang="ts">
-    import { enhance } from "$app/forms";
     import { onMount } from "svelte";
 
     import LiveCard from "$lib/components/utilities/LiveCard.svelte";
     import PrimaryLayout from "$lib/components/layout/PrimaryLayout.svelte";
     import CopyAction from "$lib/components/utilities/CopyAction.svelte";
-    import { liveCardEffect } from "$lib/effects/liveCardEffect";
-    import { Send, CircleCheck, TriangleAlert, Mail, Check } from "@lucide/svelte";
-    import Linkedin from "$lib/components/ExtraIcons/Linkedin.svelte";
-    import Github from "$lib/components/ExtraIcons/Github.svelte";
+    import { Send, CircleCheck, TriangleAlert, Mail, Copy, Check } from "@lucide/svelte";
     import { fade, fly } from "svelte/transition";
     import { computeProof, b64urlToBytes } from "$lib/foldProof";
-    import type { PageProps } from "./$types";
-
-    let { data }: PageProps = $props();
 
     const messageMaxLength = 1024;
+    const contactEmail = "contact@jmw.nz";
+
+    // This page is static, so it stays up when the server doesn't (the Functions quota runs
+    // out, for one). Sending needs the server, so the form only stays if it issues a token.
+    let porToken = $state("");
+    let unavailable = $state(false);
+
+    async function connect() {
+        try {
+            const response = await fetch("/api/contact", { signal: AbortSignal.timeout(8000) });
+            if (response.ok) porToken = (await response.json()).porToken ?? "";
+        } catch {
+            // Offline, timed out, or not our server answering
+        }
+        unavailable = !porToken;
+    }
 
     // --- Proof-of-Render: passive bot signals, zero user-facing friction ---
     let mountTime = 0;
@@ -24,6 +33,7 @@
 
     onMount(() => {
         mountTime = Date.now();
+        connect();
     });
 
     function noteInteraction() {
@@ -102,6 +112,45 @@
         errorMessage = '';
     }
 
+    async function submit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        formState = 'submitting';
+
+        // Proof-of-Render: prove a real browser folded the token with this body.
+        try {
+            formData.set('por_proof', await computeRenderProof(formData));
+        } catch {
+            formData.set('por_proof', ''); // empty -> soft "no-js" path, never dropped
+        }
+        // Coarse behavioral salt (soft signal only): interaction->submit time + paste flag.
+        const base = firstInteractionTime || mountTime || Date.now();
+        const ix = Math.max(0, Math.min(600000, Date.now() - base));
+        formData.set('por_ix', (pasteDetected ? 'p' : 'n') + ix);
+
+        try {
+            // Not the FormData itself: multipart turns newlines into CRLF, which breaks the proof
+            const body = new URLSearchParams([...formData].map(([key, value]) => [key, String(value)]));
+            const response = await fetch("/api/contact", { method: "POST", body });
+            const result: { success?: boolean; error?: string } = await response.json();
+            if (result.success) {
+                formState = 'success';
+            } else {
+                errorMessage = result.error || 'Failed to send message. Please try again.';
+                formState = 'error';
+            }
+        } catch {
+            // No JSON back means the server went away after the page loaded
+            unavailable = true;
+            formState = 'idle';
+        }
+    }
+
+    // Anything already typed goes along to their mail app
+    let mailto = $derived(
+        `mailto:${contactEmail}` + (messageInput ? `?body=${encodeURIComponent(messageInput)}` : ""),
+    );
+
 </script>
 
 <PrimaryLayout
@@ -116,7 +165,12 @@
 
     <h1 class="page-header">Send me a message!</h1>
     <p class="intro">Have a question, want to collaborate, or just want to say hello? Drop me a message below and I'll get back to you.</p>
-    
+
+    <noscript>
+        <style>.contact-form { display: none !important; }</style>
+        <p>The form needs JavaScript, but you can email me at <a href="mailto:{contactEmail}">{contactEmail}</a>.</p>
+    </noscript>
+
     {#if formState === 'success'}
     <div class="result-card" in:fly={{ y: 20 }}>
         <LiveCard size="large" type="none">
@@ -144,35 +198,37 @@
             </div>
         </LiveCard>
     </div>
+    {:else if unavailable}
+    <div class="result-card" role="status" in:fly={{ y: 20 }}>
+        <LiveCard size="large" type="none">
+            <div class="result-content">
+                <Mail size="2.5rem" strokeWidth="1.5" />
+                <h2>The form is offline right now</h2>
+                <p>
+                    {messageInput
+                        ? "Your message hasn't been sent, but this button will copy it into an email."
+                        : "You can still email me and I'll get back to you."}
+                </p>
+                <div class="email-links">
+                    <a class="result-button success-button" href={mailto}>
+                        <Mail />
+                        {contactEmail}
+                    </a>
+                    <CopyAction data={contactEmail}>
+                        {#snippet copyIcon(copied: boolean)}
+                            <span class="copy-button">
+                                {#if copied}<Check /> Copied{:else}<Copy /> Copy{/if}
+                            </span>
+                        {/snippet}
+                    </CopyAction>
+                </div>
+            </div>
+        </LiveCard>
+    </div>
     {:else}
-    <form method="post" oninput={noteInteraction} onpaste={notePaste} use:enhance={async ({ formData }) => {
-        formState = 'submitting';
-
-        // Proof-of-Render: prove a real browser folded the token with this body.
-        try {
-            formData.set('por_proof', await computeRenderProof(formData));
-        } catch {
-            formData.set('por_proof', ''); // empty -> soft "no-js" path, never dropped
-        }
-        // Coarse behavioral salt (soft signal only): interaction->submit time + paste flag.
-        const base = firstInteractionTime || mountTime || Date.now();
-        const ix = Math.max(0, Math.min(600000, Date.now() - base));
-        formData.set('por_ix', (pasteDetected ? 'p' : 'n') + ix);
-
-        return async ({ result }) => {
-            if (result.type === 'success') {
-                formState = 'success';
-            } else if (result.type === 'failure') {
-                errorMessage = (result.data as { error?: string })?.error || 'Failed to send message. Please try again.';
-                formState = 'error';
-            } else {
-                errorMessage = 'An unexpected error occurred. Please try again.';
-                formState = 'error';
-            }
-        };
-    }}>
+    <form class="contact-form" oninput={noteInteraction} onpaste={notePaste} onsubmit={submit}>
             <!-- Proof-of-Render token (server-issued) + proof/salt (set by JS on submit) -->
-            <input type="hidden" name="por" value={data.porToken} />
+            <input type="hidden" name="por" value={porToken} />
             <input type="hidden" name="por_proof" value="" />
             <input type="hidden" name="por_ix" value="" />
 
@@ -285,7 +341,7 @@
                     <button
                     class="submit-button"
                     type="submit"
-                    disabled={!formValid || formState === 'submitting'}
+                    disabled={!formValid || !porToken || formState === 'submitting'}
                     title={formValid
                             ? "Send message"
                             : "Please fill all fields"}
@@ -359,6 +415,31 @@
                 &:hover {
                     background-color: color.adjust($negative-color, $alpha: -0.2);
                 }
+            }
+        }
+    }
+
+    .email-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: $space-xs;
+        margin-top: $space-xs;
+
+        a.result-button {
+            margin-top: 0;
+            text-decoration: none;
+        }
+
+        .copy-button {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            color: $hint-color;
+            @include icon-inline;
+
+            &:hover {
+                color: $text-color;
             }
         }
     }
