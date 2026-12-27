@@ -1,7 +1,5 @@
 <script lang="ts">
     import PrimaryLayout from "$lib/components/layout/PrimaryLayout.svelte";
-
-    import { NavigationOption } from "$lib/components/layout/layoutDataStore";
     import { birthdate } from "./getPersonalDetails";
     import FactBox from "./FactBox.svelte";
     import { formatDate, getYearsFrom } from "$lib/utilities/dates";
@@ -132,7 +130,6 @@
 
 <PrimaryLayout
     fluid_sim_background
-    navigation_option={NavigationOption.Midpoint}
     personal_headshot
     SEOData={{
         type: "profile",

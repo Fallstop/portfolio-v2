@@ -1,6 +1,5 @@
 <script lang="ts">
 	import PrimaryLayout from "$lib/components/layout/PrimaryLayout.svelte";
-	import { NavigationOption } from "$lib/components/layout/layoutDataStore.js";
     import AuthorsSection from "$lib/components/markdown/AuthorsSection.svelte";
     import CollaboratorSection from "$lib/components/markdown/CollaboratorSection.svelte";
     import LightBoxPage from "$lib/components/markdown/LightBoxPage.svelte";
@@ -25,7 +24,7 @@
 <LightBoxPage/>
 
 <PrimaryLayout
-	navigation_option={NavigationOption.Blog}
+	page_layout="post"
 	fluid_sim_background={false}
 	SEOData={{
 		type: "post",

@@ -1,15 +1,9 @@
 import { writable, type Writable } from "svelte/store";
 
-export enum NavigationOption {
-    Home,
-    Midpoint,
-    Blog,
-    Disabled
-}
+/** "home" is the landing page, "post" a project write-up, and "page" everything else */
+export type PageLayout = "home" | "page" | "post";
 export interface FluidSimFunctions {
     splatPoint: (x: number, y: number, dx: number, dy: number, color: RGBColour | undefined) => void;
 }
 
 export let fluidSimFunctions: Writable<FluidSimFunctions | null> = writable(null);
-
-export let isNavigating = writable(false);

@@ -1,136 +1,61 @@
 <script lang="ts">
-    import { Mail, Check, Send, Home } from "@lucide/svelte";
+    import { Check, Mail } from "@lucide/svelte";
     import Linkedin from "$lib/components/ExtraIcons/Linkedin.svelte";
     import Github from "$lib/components/ExtraIcons/Github.svelte";
-    import { page } from "$app/state";
-    import CopyAction from "$lib/components/utilities/CopyAction.svelte";
     import { liveCardEffect } from "$lib/effects/liveCardEffect";
 
-    let onContactPage = $derived(page.url.pathname === "/contact");
+    const email = "contact@jmw.nz";
+    let copied = $state(false);
+    let timeout: ReturnType<typeof setTimeout>;
+
+    async function copyEmail() {
+        await navigator.clipboard.writeText(email);
+        copied = true;
+        clearTimeout(timeout);
+        timeout = setTimeout(() => (copied = false), 2000);
+    }
 </script>
 
-<div class="social-links">
-    <a href="https://www.linkedin.com/in/jasper-mw/" target="_blank" rel="noopener noreferrer" use:liveCardEffect={{movementScaler: 200}}>
-        <div class="social-pill">
-            <Linkedin size="0.9em" strokeWidth="1.25" />
-            <span>LinkedIn</span>
-        </div>
+<div class="socials">
+    <a href="https://www.linkedin.com/in/jasper-mw/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" use:liveCardEffect>
+        <Linkedin size="1.25rem" strokeWidth="1.75" />
     </a>
-    <a href="https://github.com/fallstop/" target="_blank" rel="noopener noreferrer" use:liveCardEffect={{movementScaler: 200}}>
-        <div class="social-pill">
-            <Github size="0.9em" strokeWidth="1.25" />
-            <span>GitHub</span>
-        </div>
+    <a href="https://github.com/fallstop/" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" use:liveCardEffect>
+        <Github size="1.25rem" strokeWidth="1.75" />
     </a>
-    <CopyAction data="contact@jmw.nz">
-        {#snippet copyIcon(copied)}
-            <div class="social-pill-wrapper" use:liveCardEffect={{movementScaler: 200}}>
-                <div class="social-pill email-pill" class:copied>
-                    <span class="email-state" class:visible={!copied}>
-                        <Mail size="0.9em" strokeWidth="1.25" />
-                        <span>Email</span>
-                    </span>
-                    <span class="email-state" class:visible={copied}>
-                        <Check size="0.9em" strokeWidth="1.25" />
-                        <span>Copied!</span>
-                    </span>
-                </div>
-            </div>
-        {/snippet}
-    </CopyAction>
-    <a href={onContactPage ? "/" : "/contact"} use:liveCardEffect={{movementScaler: 200}}>
-        <div class="social-pill" class:active={onContactPage}>
-            {#if onContactPage}
-                <Home size="0.9em" strokeWidth="1.25" />
-                <span>Home</span>
-            {:else}
-                <Send size="0.9em" strokeWidth="1.25" />
-                <span>Contact</span>
-            {/if}
-        </div>
-    </a>
+    <button type="button" class:copied onclick={copyEmail} aria-label="Copy email address" title="Copy email address" use:liveCardEffect>
+        {#if copied}<Check size="1.25rem" strokeWidth="2" />{:else}<Mail size="1.25rem" strokeWidth="1.75" />{/if}
+    </button>
+    <span class="status" role="status">{copied ? "Email copied" : ""}</span>
 </div>
 
 <style lang="scss">
-    @use "../../../variables.scss" as *;
-
-    .social-links {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.75rem;
-    }
-
-    a, .social-pill-wrapper {
-        pointer-events: all;
-        text-decoration: none;
-        user-select: none;
-    }
-
-    .social-pill {
-        box-sizing: border-box;
-        color: $text-color;
-        padding: 0.4rem 0.8rem;
-        font-size: $font-size-md;
-        border: 1px solid $text-color;
-        box-shadow: 0 0 0 0 black;
-        background-color: rgba(255, 255, 255, 0.5);
-        transition: color $transition-base, border-color $transition-base, box-shadow $transition-base;
-        font-weight: lighter;
-        cursor: pointer;
-
+    .socials {
         display: flex;
-        flex-direction: row;
-        justify-content: center;
-        align-items: center;
+        position: relative;
+    }
+    a, button {
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        border: 0;
+        border-radius: $border-radius;
+        background: none;
+        color: $text-color;
+        cursor: pointer;
+        transition: background-color $transition-fast, color $transition-fast;
 
-        &:hover {
-            background-color: $tint-color;
-            color: $background-color;
-            border-color: transparent;
-            box-shadow: 0.3rem 0.3rem 0 0.05rem black;
-        }
-
-        &.copied {
-            background-color: $positive-color;
-            color: $background-color;
-            border-color: transparent;
-        }
-
-        &.active {
-            @media (hover: none) {
-                background-color: $secondary-color;
-                color: $background-color;
-                border-color: transparent;
-            }
-        }
-
-        span {
-            margin-left: 0.3em;
-        }
-
-        &.email-pill {
-            display: grid;
-
-            .email-state {
-                grid-area: 1 / 1;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                opacity: 0;
-                transition: opacity $transition-base;
-
-                &.visible {
-                    opacity: 1;
-                }
-            }
-        }
-
-        @media screen and (max-width: $tablet-breakpoint) {
-            font-size: $font-size-base;
-        }
-        @media screen and (max-width: $mobile-breakpoint) {
-            font-size: $font-size-sm;
-            padding: 0.35rem 0.6rem;
-        }
+        &:hover { background-color: rgba($primary-color, 0.1); color: $primary-color; }
+        &:focus-visible { outline: 3px solid $secondary-color; outline-offset: -3px; }
+    }
+    button.copied { background-color: $positive-color; color: $background-color; }
+    .status {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
     }
 </style>

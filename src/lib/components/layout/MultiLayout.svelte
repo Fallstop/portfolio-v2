@@ -2,12 +2,10 @@
   import { fly } from "svelte/transition";
   import { onMount } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
-  import NavigationLayout from "$lib/components/navigation/NavigationLayout.svelte";
 
-  import {
-    NavigationOption,
-    type FluidSimFunctions,
-    isNavigating,
+  import type {
+    FluidSimFunctions,
+    PageLayout,
   } from "$lib/components/layout/layoutDataStore";
   import { dev } from "$app/environment";
 
@@ -18,7 +16,7 @@
     children?: import("svelte").Snippet;
     FLUID_SIM_INTERACTIVE: boolean;
     SPLASH_BACKGROUND_ON_PRINT: boolean;
-    NAVIGATION_CONFIG: NavigationOption;
+    PAGE_LAYOUT: PageLayout;
     PERSONAL_HEADSHOT: boolean;
     fluidSimFunctions: Writable<FluidSimFunctions | null>;
     ENABLE_FLUID_SIM: boolean;
@@ -28,7 +26,7 @@
     children,
     FLUID_SIM_INTERACTIVE,
     SPLASH_BACKGROUND_ON_PRINT,
-    NAVIGATION_CONFIG,
+    PAGE_LAYOUT,
     PERSONAL_HEADSHOT,
     fluidSimFunctions,
     ENABLE_FLUID_SIM,
@@ -37,12 +35,6 @@
   let firstLoad = $state(false);
 
   let fluidFPS: number = $state(1);
-  let fluidPaused: boolean = $state(false);
-
-  // Pause fluid sim during navigations to prevent GPU contention with view transitions
-  $effect(() => {
-    fluidPaused = $isNavigating;
-  });
 
   let fluidCanvas: any | null = $state();
 
@@ -67,23 +59,14 @@
 
 <div
   class="landing-container"
-  class:blog={NAVIGATION_CONFIG == NavigationOption.Blog}
-  class:reverse-mobile={NAVIGATION_CONFIG == NavigationOption.Midpoint ||
-    NAVIGATION_CONFIG == NavigationOption.Blog}
+  class:home={PAGE_LAYOUT === "home"}
+  class:post={PAGE_LAYOUT === "post"}
 >
+  <!-- Pages swap without a view transition, because those swallow every click while they run.
+    The name stays: without it Chrome sometimes paints the top of a post again 254px further down -->
   <div class="content-container" style="view-transition-name: page-content;">
     {@render children?.()}
   </div>
-  <div
-    class="navigation-container"
-    in:fly={{ x: 100, duration: firstLoad ? 500 : 0 }}
-    draggable="true"
-  >
-    {#if NAVIGATION_CONFIG !== NavigationOption.Disabled}
-      <NavigationLayout direction={NAVIGATION_CONFIG} />
-    {/if}
-  </div>
-
   {#if PERSONAL_HEADSHOT}
     <img
       in:fly={{ y: 100, duration: 500 }}
@@ -104,7 +87,6 @@
         <FluidCanvas
           bind:this={fluidCanvas}
           bind:FPS={fluidFPS}
-          bind:PAUSED={fluidPaused}
           onloaded={fluidCanvasLoaded}
           onunloaded={fluidCanvasUnloaded}
           INTERACTIVE={FLUID_SIM_INTERACTIVE}
@@ -121,26 +103,31 @@
     min-height: 100%;
 
     color: $text-color;
-    display: grid;
-    grid-template-columns: 60% 40%;
-
     position: relative;
-    &.blog {
-      grid-template-columns: $blog-content-percent calc(
-          100% - $blog-content-percent
-        );
+    &.home {
+      display: grid;
+      grid-template-columns: 60% 40%;
+    }
+    &.post {
       max-width: $blog-size;
       margin: auto;
     }
 
+    // Leaves a column free for the navigation, which is fixed to the right
+    @media screen and (min-width: ($tablet-breakpoint + 1px)) {
+      &:not(.home) {
+        padding-right: 22rem;
+
+        .content-container {
+          padding-right: 0;
+        }
+      }
+    }
     @media screen and (max-width: $tablet-breakpoint) {
-      grid-template-columns: 1fr;
-      grid-template-rows: 1fr auto;
       padding: 0;
-      &.reverse-mobile {
-        display: flex;
-        flex-direction: column-reverse;
-        justify-content: start;
+
+      &.home {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -180,11 +167,14 @@
         margin: 0;
         padding: 0;
       }
-      @media screen and (max-width: $mobile-breakpoint) {
-        padding: 0.5rem;
-      }
       @media screen and (max-width: $tablet-breakpoint) {
-        padding: 1rem;
+        padding: 5rem 1rem 1rem; // Clears the navigation bar
+      }
+    }
+    // In portrait the landing page has its links at the bottom instead of a bar
+    &.home .content-container {
+      @media screen and (max-width: $tablet-breakpoint) and (orientation: portrait) {
+        padding-top: 1rem;
       }
     }
     .fps-counter {
@@ -228,26 +218,8 @@
       }
     }
 
-    .navigation-container {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      height: 100vh;
-      pointer-events: none;
-      -webkit-user-drag: none;
-
-      @media screen and (max-width: $tablet-breakpoint) {
-        height: auto;
-        justify-content: start;
-        margin-top: auto;
-        padding-bottom: 2rem;
-      }
-    }
     @media print {
-      grid-template-columns: 100% 0;
-      .navigation-container {
-        display: none;
-      }
+      display: block;
     }
   }
 </style>
