@@ -8,6 +8,7 @@
     <title>Jasper Miller-Waugh | Portfolio</title>
 </svelte:head>
 <PrimaryLayout
+    page_layout="home"
     fluid_sim_background
     fluid_sim_interactive
     personal_headshot

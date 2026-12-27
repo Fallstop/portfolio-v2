@@ -3,27 +3,9 @@
   let { children } = $props();
 
   import { browser } from "$app/environment";
-  import { onNavigate } from "$app/navigation";
-  import { isNavigating } from "$lib/components/layout/layoutDataStore";
+  import Navigation from "$lib/components/navigation/Navigation.svelte";
   import NavigationLoadingBar from "$lib/components/layout/NavigationLoadingBar.svelte";
 
-  onNavigate((navigation) => {
-    if (!document.startViewTransition) return;
-
-    isNavigating.set(true);
-
-    return new Promise((resolve) => {
-      const transition = document.startViewTransition(async () => {
-        resolve();
-        await navigation.complete;
-      });
-      transition.finished.then(() => {
-        isNavigating.set(false);
-      }).catch(() => {
-        isNavigating.set(false);
-      });
-    });
-  });
   // Build-time, so prerendered pages don't need to fetch /_app/env.js from the Worker
   import { PUBLIC_POSTHOG_KEY } from "$env/static/public";
 
@@ -58,4 +40,5 @@
 </script>
 
 <NavigationLoadingBar />
+<Navigation />
 {@render children?.()}

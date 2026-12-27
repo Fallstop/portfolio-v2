@@ -4,7 +4,6 @@
 
     import LiveCard from "$lib/components/utilities/LiveCard.svelte";
     import PrimaryLayout from "$lib/components/layout/PrimaryLayout.svelte";
-    import { NavigationOption } from "$lib/components/layout/layoutDataStore";
     import CopyAction from "$lib/components/utilities/CopyAction.svelte";
     import { liveCardEffect } from "$lib/effects/liveCardEffect";
     import { Send, CircleCheck, TriangleAlert, Mail, Check } from "@lucide/svelte";
@@ -107,7 +106,6 @@
 
 <PrimaryLayout
     fluid_sim_background
-    navigation_option={NavigationOption.Midpoint}
     personal_headshot
     SEOData={{
         type: "mainpage",

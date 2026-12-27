@@ -1,7 +1,6 @@
 <script lang="ts">
     import LiveCard from "$lib/components/utilities/LiveCard.svelte";
     import PrimaryLayout from "$lib/components/layout/PrimaryLayout.svelte";
-    import { NavigationOption } from "$lib/components/layout/layoutDataStore";
     import MoreProjectsThumbnail from "$lib/components/projects/MoreProjectsThumbnail.svelte";
     import ProjectThumbnails from "$lib/components/projects/ProjectThumbnails.svelte";
     import { ArrowRight } from "@lucide/svelte";
@@ -15,7 +14,6 @@
 
 <PrimaryLayout
     fluid_sim_background
-    navigation_option={NavigationOption.Midpoint}
     personal_headshot
     splash_on_print
     SEOData={{

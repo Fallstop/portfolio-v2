@@ -1,7 +1,6 @@
 <script lang="ts">
     import ProjectThumbnails from "$lib/components/projects/ProjectThumbnails.svelte";
     import PrimaryLayout from "$lib/components/layout/PrimaryLayout.svelte";
-    import { NavigationOption } from "$lib/components/layout/layoutDataStore";
     import ProjectSearch, { searchProjects } from "$lib/components/projects/ProjectSearch.svelte";
     interface Props {
         data: import("./$types").PageData;
@@ -16,7 +15,6 @@
 
 <PrimaryLayout
     fluid_sim_background
-    navigation_option={NavigationOption.Midpoint}
     personal_headshot
     SEOData={{
         type: "mainpage",
