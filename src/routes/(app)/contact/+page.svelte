@@ -105,8 +105,6 @@
 </script>
 
 <PrimaryLayout
-    fluid_sim_background
-    personal_headshot
     SEOData={{
         type: "mainpage",
         description: "Get in touch!",

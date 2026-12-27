@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { prefersReducedMotion } from "svelte/motion";
     import { navigating, page } from "$app/state";
     import { liveCardEffect } from "$lib/effects/liveCardEffect";
     import SocialLinks from "./SocialLinks.svelte";
@@ -10,6 +11,9 @@
         { href: "/resume", title: "Resume" },
         { href: "/contact", title: "Contact" },
     ];
+
+    // The layout waits for the page itself, so the two change together
+    const onHome = $derived(page.url.pathname === "/");
 
     // Follows the page being loaded, so the nav responds to a click straight away
     const path = $derived(navigating.to?.url.pathname ?? page.url.pathname);
@@ -23,9 +27,77 @@
         if (page.url.pathname === href) return "page";
         return isActive(href) ? "true" : undefined;
     }
+
+    // The landing page's links glide to and from their place in the smaller nav.
+    // Measured around the DOM update, and played as transforms so they stay clickable
+    let nav: HTMLElement;
+    let before: Map<Element, Box> | undefined;
+    let wasHome: boolean | undefined;
+
+    type Box = { left: number; middle: number; size: number };
+
+    function measure(): Map<Element, Box> {
+        const boxes = new Map<Element, Box>();
+        for (const item of nav.querySelectorAll<HTMLElement>("li, .social-links")) {
+            const rect = item.getBoundingClientRect();
+            if (rect.width === 0) continue;
+            // Includes any glide still in progress, so changing direction midway doesn't jump
+            const scale = rect.height / item.offsetHeight;
+            const fontSize = parseFloat(getComputedStyle(item.querySelector("a") ?? item).fontSize);
+            boxes.set(item, {
+                left: rect.left,
+                middle: rect.top + rect.height / 2,
+                size: (item.tagName === "LI" ? fontSize : 1) * scale,
+            });
+        }
+        return boxes;
+    }
+
+    $effect.pre(() => {
+        const changed = wasHome !== undefined && wasHome !== onHome;
+        wasHome = onHome;
+        if (!changed || !nav || prefersReducedMotion.current) return;
+
+        before = measure();
+    });
+
+    $effect(() => {
+        void onHome;
+        if (!before) return;
+        const from = before;
+        before = undefined;
+
+        for (const animation of nav.getAnimations({ subtree: true })) {
+            if (animation.id === "glide") animation.cancel();
+        }
+
+        const options: KeyframeAnimationOptions = {
+            id: "glide",
+            duration: 380,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "backwards",
+        };
+        const boxes = [...measure()];
+        for (const [i, [item, to]] of boxes.entries()) {
+            const start = from.get(item);
+            const keyframe = start
+                ? {
+                      transformOrigin: "left center",
+                      transform: `translate(${start.left - to.left}px, ${start.middle - to.middle}px) scale(${start.size / to.size})`,
+                  }
+                : { opacity: 0 };
+            item.animate([keyframe, start ? { transformOrigin: "left center", transform: "none" } : {}], {
+                ...options,
+                // Led by whichever end is moving away first, so the words don't bunch up on the way
+                delay: 25 * (onHome ? boxes.length - 1 - i : i),
+            });
+        }
+        // Fades the bar in. Not out, as by then the nav is the size of the landing page's list
+        if (!onHome) nav.animate([{ backgroundColor: "transparent", boxShadow: "none" }, {}], options);
+    });
 </script>
 
-<nav class:home={path === "/"} aria-label="Main">
+<nav bind:this={nav} class:home={onHome} aria-label="Main">
     <ul>
         {#each links as { href, title }}
             <li class:home-link={href === "/"}>

@@ -129,8 +129,6 @@
 </script>
 
 <PrimaryLayout
-    fluid_sim_background
-    personal_headshot
     SEOData={{
         type: "profile",
         title: "Jasper M-W | About Me",

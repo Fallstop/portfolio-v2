@@ -13,9 +13,6 @@
 </script>
 
 <PrimaryLayout
-    fluid_sim_background
-    personal_headshot
-    splash_on_print
     SEOData={{
         type: "mainpage",
         description:

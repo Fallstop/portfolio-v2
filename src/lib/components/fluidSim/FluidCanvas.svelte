@@ -24,6 +24,8 @@
 		RANDOM_SPLAT_FORCE?: number;
 		SHADING?: boolean;
 		PAUSED?: boolean;
+		/** Fades the canvas out and stops simulating, keeping the ink for when it is shown again */
+		HIDDEN?: boolean;
 		INTERACTIVE?: boolean;
 		FPS?: number;
 		SPLASH_ON_PRINT?: boolean;
@@ -47,6 +49,7 @@
 		RANDOM_SPLAT_FORCE = 20,
 		SHADING = $bindable(true),
 		PAUSED = $bindable(false),
+		HIDDEN = false,
 		INTERACTIVE = true,
 		FPS = $bindable(1),
 		SPLASH_ON_PRINT = false,
@@ -579,7 +582,7 @@
 			console.log("Fluid simulation quality reduced for performance.");
 		}
 
-		if (!PAUSED) {
+		if (!PAUSED && !HIDDEN) {
 			if (resizeCanvas()) initFramebuffers();
 			applyInputs();
 			step(dt);
@@ -803,6 +806,11 @@
 		colorChosen.b *= 10;
 		console.log(xRelative, yRelative, dx, dy, colorChosen);
 		splat(xRelative, yRelative, dx, dy, colorChosen);
+	}
+
+	// applyInputs takes one entry a frame, so these bloom in rather than all landing at once
+	function splash(amount: number) {
+		for (let i = 0; i < amount; i++) splatStack.push(1);
 	}
 
 	function multipleSplats(amount: number) {
@@ -1066,7 +1074,7 @@
 
 		webglInitialized = true;
 
-		const functions: FluidSimFunctions = { splatPoint };
+		const functions: FluidSimFunctions = { splatPoint, splash };
 		onloaded?.(functions);
 
 		lastUpdateTime = Date.now();
@@ -1083,6 +1091,12 @@
 	$effect.pre(() => {
 		disableInteractive(INTERACTIVE);
 	});
+	// Printing freezes the sim, so start it again once we've left the page that prints it
+	$effect.pre(() => {
+		if (SPLASH_ON_PRINT) return;
+		generatedCanvasPrintFrames = null;
+		PAUSED = false;
+	});
 	// should work similarly to dat.gui's onFinishChange hook
 	$effect.pre(() => {
 		void SIM_RESOLUTION;
@@ -1098,6 +1112,7 @@
 <canvas
 	class="canvas"
 	class:hide={generatedCanvasPrintFrames}
+	class:hidden={HIDDEN}
 	bind:this={canvas}
 ></canvas>
 <div class="freeze-frame-container">
@@ -1252,6 +1267,11 @@
 		height: 100vh;
 		z-index: -10;
 		contain: strict;
+		transition: opacity 0.2s ease-out;
+
+		&.hidden {
+			opacity: 0;
+		}
 
 		@media print {
 			box-shadow: #{repeat-with-join(

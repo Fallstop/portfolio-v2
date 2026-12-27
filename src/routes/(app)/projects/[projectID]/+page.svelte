@@ -25,7 +25,6 @@
 
 <PrimaryLayout
 	page_layout="post"
-	fluid_sim_background={false}
 	SEOData={{
 		type: "post",
 		post: data.meta

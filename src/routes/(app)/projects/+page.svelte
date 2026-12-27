@@ -14,8 +14,6 @@
 </script>
 
 <PrimaryLayout
-    fluid_sim_background
-    personal_headshot
     SEOData={{
         type: "mainpage",
         description: `${data.posts.length} random and interesting projects that I've worked on over the years.`,
