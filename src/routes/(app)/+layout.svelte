@@ -3,6 +3,7 @@
   let { children } = $props();
 
   import { browser } from "$app/environment";
+  import Background from "$lib/components/layout/Background.svelte";
   import Navigation from "$lib/components/navigation/Navigation.svelte";
   import NavigationLoadingBar from "$lib/components/layout/NavigationLoadingBar.svelte";
 
@@ -41,4 +42,5 @@
 
 <NavigationLoadingBar />
 <Navigation />
+<Background />
 {@render children?.()}

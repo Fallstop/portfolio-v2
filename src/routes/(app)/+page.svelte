@@ -9,9 +9,6 @@
 </svelte:head>
 <PrimaryLayout
     page_layout="home"
-    fluid_sim_background
-    fluid_sim_interactive
-    personal_headshot
     SEOData={{
 		type: "mainpage",
         description: "I'm a Software Engineer at Watchful and a part-time Computer Systems Engineering student at the University of Auckland, with a passion for making.",
