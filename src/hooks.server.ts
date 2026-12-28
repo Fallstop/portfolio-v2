@@ -52,6 +52,9 @@ export const handle: Handle = async ({ event, resolve }) => {
         return response;
     }
 
-    const response = await resolve(event);
-    return response;
+    return resolve(event, {
+        // Preload the fingerprinted Relay file emitted for the app layout.
+        preload: ({ type, path }) => type === 'js' || type === 'css' ||
+            (type === 'font' && path.includes('/JMWRelay.')),
+    });
 };

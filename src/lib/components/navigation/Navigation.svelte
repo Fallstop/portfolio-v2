@@ -203,7 +203,7 @@
     @media screen and (max-width: $mobile-breakpoint) and (orientation: portrait) {
         .home {
             inset: auto auto 1.25rem 1.5rem;
-            a { font-size: 3.25rem; }
+            a { font-size: min(3.25rem, 7.5svh); }
         }
     }
 </style>

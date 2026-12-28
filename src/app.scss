@@ -1,7 +1,31 @@
 @use "./variables.scss" as *;
 
-// Supports weights 100-900
-@use "@fontsource-variable/work-sans";
+@font-face {
+    font-family: 'JMW Relay';
+    src: url('./lib/assets/fonts/JMWRelay.woff2') format('woff2');
+    font-weight: 300 900;
+    font-display: swap;
+}
+
+// Match the width of the navigation and headings during a cold load.
+// Relay's ascender and descender are 955 and 245 units in a 1000-unit em.
+@mixin relay-fallback($weights, $scale, $sources) {
+    @font-face {
+        font-family: 'Relay Fallback';
+        font-weight: $weights;
+        src: $sources;
+        size-adjust: $scale * 100%;
+        ascent-override: calc(95.5% / $scale);
+        descent-override: calc(24.5% / $scale);
+        line-gap-override: 0%;
+    }
+}
+
+$regular: local('Arial'), local('Liberation Sans'), local('Roboto');
+$bold: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold');
+@include relay-fallback(300 500, 0.89, $regular);
+@include relay-fallback(600 700, 0.94, $bold);
+@include relay-fallback(800 900, 1.03, $bold);
 
 body {
     @include body-font;

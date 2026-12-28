@@ -3,15 +3,18 @@ import webp from "@cwasm/webp"
 
 const {registerFont, loadImage} = canvasLib
 
-export const tileFont = "Work Sans";
+export const tileFont = "JMW Relay";
 export const paragraphFont = "Open Sans";
 export const accentFont = "Accent Sans";
 
+let fontsRegistered = false;
 
 export function registerFonts() {
-    registerFont('./src/lib/server/ogimage/assets/WorkSans-ExtraBold.ttf', { family: tileFont });
+    if (fontsRegistered) return;
+    registerFont('./src/lib/server/ogimage/assets/JMWRelay-ExtraBold.ttf', { family: tileFont });
     registerFont('./src/lib/server/ogimage/assets/OpenSans-Regular.ttf', { family: paragraphFont });
     registerFont('./src/lib/server/ogimage/assets/OpenSans-Bold.ttf', { family: accentFont });
+    fontsRegistered = true;
 }
 
 export class WrappedText {
